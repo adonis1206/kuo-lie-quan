@@ -62,7 +62,7 @@ function send(res, code, obj) {
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > 64 * 1024) { reject(new Error('请求过大')); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { size += c.length; if (size > 512 * 1024) { reject(new Error('请求过大')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(new Error('JSON 格式错误')); } });
     req.on('error', reject);
   });
@@ -107,9 +107,42 @@ const isBlockedEither = (a, b) => state.blocks.some(x => (x.fromId === a && x.ta
 const hasLiked = (from, to) => state.likes.some(l => l.fromId === from && l.targetId === to);
 const isMutual = (a, b) => hasLiked(a, b) && hasLiked(b, a);
 
+// ---------- 小人形象与照片 ----------
+const AVATAR_OPTIONS = {
+  hairStyle: ['short', 'long', 'bun', 'spiky', 'curly'],
+  hairColor: ['#2b2118', '#5a3a22', '#8a5a2b', '#d9a441', '#e8435f', '#4a6fd9', '#7a4fd0', '#2fa36b'],
+  skinColor: ['#ffe0c2', '#ffd3a6', '#f0b98a', '#c98a5e', '#8a5a3b'],
+  clothesColor: ['#e8435f', '#ff8a3d', '#f5c86b', '#2fa36b', '#2f9fd9', '#4a6fd9', '#7a4fd0', '#ff8fa3'],
+  accessory: ['none', 'cap', 'glasses', 'bow', 'star'],
+};
+const DEFAULT_AVATAR = { hairStyle: 'short', hairColor: '#2b2118', skinColor: '#ffd3a6', clothesColor: '#e8435f', accessory: 'none' };
+function sanitizeAvatar(input, existing) {
+  const base = { ...DEFAULT_AVATAR, ...(existing || {}) };
+  if (!input || typeof input !== 'object') return base;
+  for (const k of Object.keys(AVATAR_OPTIONS)) {
+    if (AVATAR_OPTIONS[k].includes(input[k])) base[k] = input[k];
+  }
+  return base;
+}
+const PHOTO_MAX_CHARS = 300 * 1024; // base64 data URL 长度上限约 300KB
+/** 校验照片 data URL，返回错误字符串或 null。只允许 JPEG/PNG，校验魔数防伪造类型。 */
+function checkPhoto(photo) {
+  if (typeof photo !== 'string') return '照片格式不正确';
+  if (photo.length > PHOTO_MAX_CHARS) return '照片太大了，请换一张小一点的（压缩后需小于 300KB）';
+  const m = photo.match(/^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) return '只支持 JPG 或 PNG 照片';
+  let buf;
+  try { buf = Buffer.from(m[2], 'base64'); } catch { return '照片数据损坏'; }
+  if (buf.length < 100) return '照片数据损坏';
+  if (m[1] === 'jpeg' && !(buf[0] === 0xff && buf[1] === 0xd8)) return '照片格式不正确';
+  if (m[1] === 'png' && !(buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47)) return '照片格式不正确';
+  return null;
+}
+
 function publicCard(p, viewer) {
   const mutual = viewer && isMutual(viewer.id, p.id);
-  const card = { id: p.id, nickname: p.nickname, city: p.city, tags: p.tags, intro: p.intro, active: p.active, createdAt: p.createdAt };
+  const card = { id: p.id, nickname: p.nickname, city: p.city, tags: p.tags, intro: p.intro, active: p.active, createdAt: p.createdAt,
+    avatar: sanitizeAvatar(p.avatar), hasPhoto: !!p.photo };
   if (mutual) card.wechat = p.wechat; // 只有互选才显示微信号
   return card;
 }
@@ -128,6 +161,13 @@ async function handler(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(fs.readFileSync(file));
   }
+  // 自愿打赏二维码（静态图片）
+  if (req.method === 'GET' && pathname === '/donate-qr.png') {
+    const file = path.join(__dirname, 'public', 'donate-qr.png');
+    if (!fs.existsSync(file)) return send(res, 404, { error: 'not found' });
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+    return res.end(fs.readFileSync(file));
+  }
   if (pathname === '/healthz') return send(res, 200, { ok: true });
   if (!pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
 
@@ -140,11 +180,20 @@ async function handler(req, res) {
 
   try {
     // 元信息
-    if (req.method === 'GET' && pathname === '/api/meta') return send(res, 200, { tags: TAGS, cities: CITIES });
+    if (req.method === 'GET' && pathname === '/api/meta') return send(res, 200, { tags: TAGS, cities: CITIES, avatarOptions: AVATAR_OPTIONS });
 
     // 我的卡
     if (req.method === 'GET' && pathname === '/api/me') {
-      return send(res, 200, { profile: me ? { ...publicCard(me, null), wechat: me.wechat } : null });
+      return send(res, 200, { profile: me ? { ...publicCard(me, null), wechat: me.wechat, photo: me.photo || null } : null });
+    }
+
+    // 查看某人的照片（点小人时才加载，发现页只返回 hasPhoto 标记，避免列表过重）
+    if (req.method === 'GET' && pathname === '/api/photo') {
+      if (!rateLimit('photo:' + th, 60, 60 * 1000)) return send(res, 429, { error: '操作太频繁' });
+      const target = profileById(url.searchParams.get('id') || '');
+      if (!target || !target.photo || !target.active || reportCount(target.id) >= 3) return send(res, 404, { error: '对方没有照片' });
+      if (me && target.id !== me.id && isBlockedEither(me.id, target.id)) return send(res, 404, { error: '对方没有照片' });
+      return send(res, 200, { photo: target.photo, nickname: target.nickname });
     }
 
     // 建卡 / 编辑
@@ -163,14 +212,25 @@ async function handler(req, res) {
       if (!/^[a-zA-Z][a-zA-Z0-9_-]{5,19}$/.test(wechat) && !/^1[3-9]\d{9}$/.test(wechat)) return send(res, 400, { error: '微信号格式不正确（字母开头 6-20 位，或手机号）' });
       const bad = checkText(nickname) || checkText(intro);
       if (bad) return send(res, 400, { error: '昵称或介绍违规：' + bad });
+      const avatar = sanitizeAvatar(b.avatar, me && me.avatar);
+      // photo: undefined=不改动，null/''=删除照片，字符串=新照片（校验类型与大小）
+      let photo = me ? (me.photo || null) : null;
+      if (b.photo !== undefined) {
+        if (b.photo === null || b.photo === '') photo = null;
+        else {
+          const photoErr = checkPhoto(b.photo);
+          if (photoErr) return send(res, 400, { error: photoErr });
+          photo = b.photo;
+        }
+      }
       if (me) {
-        Object.assign(me, { nickname, city, tags, intro, wechat, active: true, updatedAt: now() });
+        Object.assign(me, { nickname, city, tags, intro, wechat, avatar, photo, active: true, updatedAt: now() });
       } else {
-        state.profiles.push({ id: uid(), tokenHash: th, nickname, city, tags, intro, wechat, active: true, createdAt: now(), updatedAt: now() });
+        state.profiles.push({ id: uid(), tokenHash: th, nickname, city, tags, intro, wechat, avatar, photo, active: true, createdAt: now(), updatedAt: now() });
       }
       await save();
       const p = profileByToken(th);
-      return send(res, 200, { profile: { ...publicCard(p, null), wechat: p.wechat } });
+      return send(res, 200, { profile: { ...publicCard(p, null), wechat: p.wechat, photo: p.photo || null } });
     }
 
     // 下架 / 删除
@@ -261,7 +321,7 @@ async function handler(req, res) {
     // 世界频道
     if (req.method === 'GET' && pathname === '/api/world') {
       const msgs = state.messages.filter(m => !m.deleted && new Set(state.msgReports.filter(r => r.msgId === m.id).map(r => r.fromId)).size < 3)
-        .slice(-100).map(m => ({ id: m.id, nickname: m.nickname, city: m.city, text: m.text, at: m.at, mine: me ? m.fromId === me.id : false }));
+        .slice(-100).map(m => { const author = profileById(m.fromId); return { id: m.id, nickname: m.nickname, city: m.city, text: m.text, at: m.at, mine: me ? m.fromId === me.id : false, avatar: sanitizeAvatar(author && author.avatar) }; });
       return send(res, 200, { messages: msgs });
     }
     if (req.method === 'POST' && pathname === '/api/world') {
