@@ -1,0 +1,21 @@
+# Render Blueprint：免费 Web Service + 免费 Postgres
+# 在 Render 里 New -> Blueprint，选这个仓库即可一键创建。
+# 注意：Render 免费 Postgres 有有效期（到期需升级或迁移数据），免费 Web Service 闲置会休眠、首次打开较慢。
+services:
+  - type: web
+    name: kuo-lie-quan
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kuo-lie-quan-db
+          property: connectionString
+      - key: NODE_VERSION
+        value: "20"
+databases:
+  - name: kuo-lie-quan-db
+    plan: free
