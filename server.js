@@ -109,18 +109,30 @@ const isMutual = (a, b) => hasLiked(a, b) && hasLiked(b, a);
 
 // ---------- 小人形象与照片 ----------
 const AVATAR_OPTIONS = {
-  hairStyle: ['short', 'long', 'bun', 'spiky', 'curly'],
-  hairColor: ['#2b2118', '#5a3a22', '#8a5a2b', '#d9a441', '#e8435f', '#4a6fd9', '#7a4fd0', '#2fa36b'],
-  skinColor: ['#ffe0c2', '#ffd3a6', '#f0b98a', '#c98a5e', '#8a5a3b'],
-  clothesColor: ['#e8435f', '#ff8a3d', '#f5c86b', '#2fa36b', '#2f9fd9', '#4a6fd9', '#7a4fd0', '#ff8fa3'],
-  accessory: ['none', 'cap', 'glasses', 'bow', 'star'],
+  hairStyle: ['short', 'long', 'bun', 'spiky', 'curly', 'ponytail', 'bob', 'mohawk'],
+  hairColor: ['#2b2118', '#5a3a22', '#8a5a2b', '#d9a441', '#e8435f', '#4a6fd9', '#7a4fd0', '#2fa36b', '#f2f2f2', '#ff8fa3'],
+  skinColor: ['#ffe0c2', '#ffd3a6', '#f0b98a', '#c98a5e', '#8a5a3b', '#5e3d26'],
+  clothesStyle: ['hoodie', 'tee', 'jacket', 'dress', 'sweater', 'shirt'],
+  clothesColor: ['#e8435f', '#ff8a3d', '#f5c86b', '#2fa36b', '#2f9fd9', '#4a6fd9', '#7a4fd0', '#ff8fa3', '#22243a', '#ffffff'],
+  accessory: ['none', 'cap', 'glasses', 'bow', 'star', 'headphones', 'sunglasses'],
+  expression: ['smile', 'grin', 'wink', 'wow'],
 };
-const DEFAULT_AVATAR = { hairStyle: 'short', hairColor: '#2b2118', skinColor: '#ffd3a6', clothesColor: '#e8435f', accessory: 'none' };
+const DEFAULT_AVATAR = { hairStyle: 'short', hairColor: '#2b2118', skinColor: '#ffd3a6', clothesStyle: 'hoodie', clothesColor: '#e8435f', accessory: 'none', expression: 'smile' };
 function sanitizeAvatar(input, existing) {
-  const base = { ...DEFAULT_AVATAR, ...(existing || {}) };
+  // 旧形象数据只有 hairStyle/hairColor/skinColor/clothesColor/accessory：
+  // 先铺新版默认值再叠旧数据，缺失的 clothesStyle/expression 自动补默认，其余旧字段原样保留。
+  const base = { ...DEFAULT_AVATAR };
+  if (existing && typeof existing === 'object') {
+    for (const k of Object.keys(AVATAR_OPTIONS)) if (AVATAR_OPTIONS[k].includes(existing[k])) base[k] = existing[k];
+  }
   if (!input || typeof input !== 'object') return base;
+  // 兼容可能的旧/别名字段
+  const aliased = { ...input };
+  if (aliased.clothesStyle === undefined && aliased.clothes !== undefined) aliased.clothesStyle = aliased.clothes;
+  if (aliased.clothesStyle === undefined && aliased.outfit !== undefined) aliased.clothesStyle = aliased.outfit;
+  if (aliased.expression === undefined && aliased.face !== undefined) aliased.expression = aliased.face;
   for (const k of Object.keys(AVATAR_OPTIONS)) {
-    if (AVATAR_OPTIONS[k].includes(input[k])) base[k] = input[k];
+    if (AVATAR_OPTIONS[k].includes(aliased[k])) base[k] = aliased[k];
   }
   return base;
 }
@@ -142,13 +154,26 @@ function checkPhoto(photo) {
 function publicCard(p, viewer) {
   const mutual = viewer && isMutual(viewer.id, p.id);
   const card = { id: p.id, nickname: p.nickname, city: p.city, tags: p.tags, intro: p.intro, active: p.active, createdAt: p.createdAt,
-    avatar: sanitizeAvatar(p.avatar), hasPhoto: !!p.photo };
+    avatar: sanitizeAvatar(p.avatar), hasPhoto: !!p.photo, coord: CITY_COORDS[p.city] || null };
   if (mutual) card.wechat = p.wechat; // 只有互选才显示微信号
   return card;
 }
 
 const TAGS = ['游戏','篮球','足球','健身','跑步','动漫','音乐','电影','摄影','美食','旅行','学习','英语','编程','绘画','舞蹈','羽毛球','乒乓球','骑行','钓鱼','宠物','读书','手工','棋牌'];
 const CITIES = ['喀什','乌鲁木齐','北京','上海','广州','深圳','成都','杭州','武汉','西安','南京','重庆','天津','苏州','长沙','郑州','青岛','大连','厦门','昆明','哈尔滨','沈阳','济南','福州','合肥','石家庄','太原','兰州','银川','西宁','呼和浩特','南宁','贵阳','海口','拉萨','其他'];
+// 城市级粗略坐标（市中心附近经纬度），只用于地球上标个大概位置：不收 GPS、不存精确位置。
+// 「其他」没有坐标，不会出现在地球上。
+const CITY_COORDS = {
+  '喀什': [39.47, 75.99], '乌鲁木齐': [43.83, 87.62], '北京': [39.90, 116.40], '上海': [31.23, 121.47],
+  '广州': [23.13, 113.26], '深圳': [22.55, 114.06], '成都': [30.57, 104.07], '杭州': [30.27, 120.15],
+  '武汉': [30.59, 114.31], '西安': [34.34, 108.94], '南京': [32.06, 118.80], '重庆': [29.56, 106.55],
+  '天津': [39.13, 117.20], '苏州': [31.30, 120.58], '长沙': [28.23, 112.94], '郑州': [34.75, 113.63],
+  '青岛': [36.07, 120.38], '大连': [38.91, 121.61], '厦门': [24.48, 118.09], '昆明': [25.04, 102.71],
+  '哈尔滨': [45.80, 126.53], '沈阳': [41.81, 123.43], '济南': [36.65, 116.99], '福州': [26.08, 119.30],
+  '合肥': [31.86, 117.28], '石家庄': [38.04, 114.51], '太原': [37.87, 112.55], '兰州': [36.06, 103.83],
+  '银川': [38.49, 106.23], '西宁': [36.62, 101.78], '呼和浩特': [40.84, 111.75], '南宁': [22.82, 108.37],
+  '贵阳': [26.65, 106.63], '海口': [20.04, 110.32], '拉萨': [29.65, 91.10],
+};
 
 // ---------- 路由 ----------
 async function handler(req, res) {
@@ -180,7 +205,7 @@ async function handler(req, res) {
 
   try {
     // 元信息
-    if (req.method === 'GET' && pathname === '/api/meta') return send(res, 200, { tags: TAGS, cities: CITIES, avatarOptions: AVATAR_OPTIONS });
+    if (req.method === 'GET' && pathname === '/api/meta') return send(res, 200, { tags: TAGS, cities: CITIES, avatarOptions: AVATAR_OPTIONS, cityCoords: CITY_COORDS });
 
     // 我的卡
     if (req.method === 'GET' && pathname === '/api/me') {
@@ -248,6 +273,25 @@ async function handler(req, res) {
       state.reports = state.reports.filter(l => l.fromId !== me.id && l.targetId !== me.id);
       await save();
       return send(res, 200, { ok: true });
+    }
+
+    // 只改小人形象（世界频道「改头像」用，不用重填整张卡）
+    if (req.method === 'POST' && pathname === '/api/avatar') {
+      if (!me) return send(res, 400, { error: '请先建自己的扩列卡再改头像' });
+      if (!rateLimit('avatar:' + th, 30, 60 * 1000)) return send(res, 429, { error: '操作太频繁' });
+      const b = await readBody(req);
+      me.avatar = sanitizeAvatar(b.avatar, me.avatar);
+      me.updatedAt = now();
+      await save();
+      return send(res, 200, { avatar: me.avatar });
+    }
+
+    // 缘分地球：所有上架用户按城市级粗略坐标标记（不含微信号，互选规则与发现页一致）
+    if (req.method === 'GET' && pathname === '/api/globe') {
+      let list = state.profiles.filter(p => p.active && reportCount(p.id) < 3 && CITY_COORDS[p.city]);
+      if (me) list = list.filter(p => p.id === me.id || !isBlockedEither(me.id, p.id));
+      const cards = list.slice(0, 300).map(p => ({ ...publicCard(p, me), mine: me ? p.id === me.id : false }));
+      return send(res, 200, { cards });
     }
 
     // 发现页
