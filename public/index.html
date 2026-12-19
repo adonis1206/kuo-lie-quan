@@ -98,13 +98,73 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
   40%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}
   100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
 
-/* ---------- 世界频道：消息像星光浮现 ---------- */
-.msg{padding:10px 0;border-bottom:1px solid #eef0f8;animation:msgIn .55s ease both}
-.msg:last-child{border-bottom:none}
-@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.msg .meta{font-size:12px;color:var(--muted);margin-bottom:3px}
-.msg .meta::before{content:"✦ ";color:var(--gold)}
-.msg .txt{font-size:15px;line-height:1.55;word-break:break-word}
+/* ---------- 世界频道：游戏大厅聊天 ---------- */
+#tab-world{padding-bottom:128px}
+.lobby{border-radius:20px;overflow:hidden;margin-bottom:14px;color:#fff;
+  background:linear-gradient(180deg,rgba(27,33,80,.92),rgba(13,17,43,.94));
+  border:1px solid rgba(255,143,163,.35);box-shadow:0 16px 40px rgba(2,4,20,.55)}
+.channel-bar{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
+.channel-bar .ch-name{font-size:17px;font-weight:800;letter-spacing:.04em}
+.channel-bar .ch-live{font-size:11.5px;color:#0d2b1a;background:linear-gradient(135deg,#7dffb0,#2fe07a);
+  border-radius:999px;padding:2px 9px;font-weight:700}
+.channel-bar .ch-count{margin-left:auto;font-size:12px;color:#aab0d8;white-space:nowrap}
+.channel-bar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fe07a;
+  box-shadow:0 0 8px #2fe07a;animation:dotPulse 1.8s ease-in-out infinite;vertical-align:1px}
+@keyframes dotPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.announce{display:flex;align-items:center;gap:8px;margin:0 12px;padding:7px 11px;border-radius:10px;
+  background:rgba(245,200,107,.13);border:1px solid rgba(245,200,107,.35);font-size:12.5px;color:#ffe1a3;overflow:hidden}
+.announce .horn{flex:0 0 auto}
+.announce .marquee{overflow:hidden;flex:1;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.announce .marquee span{display:inline-block;white-space:nowrap;padding-left:100%;animation:marquee 16s linear infinite}
+@keyframes marquee{to{transform:translateX(-100%)}}
+#world-list{height:min(54dvh,540px);min-height:320px;overflow-y:auto;padding:14px 12px 10px;
+  scroll-behavior:smooth;-webkit-overflow-scrolling:touch;position:relative}
+.sys-msg{text-align:center;margin:4px 0 14px}
+.sys-msg span{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);
+  color:#c9cdf0;font-size:12px;line-height:1.65;border-radius:999px;padding:5px 14px}
+.msg{display:flex;gap:8px;margin-bottom:14px;animation:msgIn .45s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.msg.mine{flex-direction:row-reverse}
+.msg .msg-avatar{flex:0 0 auto;width:44px;height:44px;border-radius:14px;overflow:hidden;position:relative;
+  background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.22);display:flex;align-items:flex-end;justify-content:center}
+.msg .msg-avatar svg{width:40px;height:auto;display:block}
+.msg .msg-avatar.clickable{cursor:pointer}
+.msg .msg-avatar .photo-dot{position:absolute;right:2px;bottom:2px;font-size:10px;line-height:1;
+  background:var(--thread);border-radius:999px;padding:2px 4px}
+.msg .msg-body{max-width:76%;min-width:0}
+.msg.mine .msg-body{text-align:right}
+.msg .meta{font-size:12px;color:#aab0d8;margin:1px 2px 4px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.msg.mine .meta{flex-direction:row-reverse}
+.msg .meta b{color:#fff;font-size:13px}
+.msg .mini-tag{background:rgba(255,143,163,.2);color:#ffb3c1;border:1px solid rgba(255,143,163,.35);
+  border-radius:999px;padding:0 7px;font-size:11px;line-height:1.7}
+.msg .mini-city{color:#8f96c4}
+.msg .bubble{display:inline-block;text-align:left;font-size:15px;line-height:1.55;word-break:break-word;
+  padding:9px 13px;border-radius:6px 16px 16px 16px;color:#1c1e33;background:rgba(255,255,255,.96);
+  box-shadow:0 6px 18px rgba(2,4,20,.35)}
+.msg.mine .bubble{border-radius:16px 6px 16px 16px;color:#fff;
+  background:linear-gradient(135deg,#ff5f7e,var(--thread));box-shadow:0 6px 20px rgba(232,67,95,.5)}
+.msg .msg-foot{font-size:11px;color:#7d84b4;margin:3px 3px 0}
+.msg .msg-foot a{color:#7d84b4;text-decoration:none}
+.new-msg-pill{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:3;display:none;
+  background:linear-gradient(135deg,#ff5f7e,var(--thread));color:#fff;font-size:12.5px;font-weight:700;
+  border-radius:999px;padding:6px 14px;box-shadow:0 8px 22px rgba(232,67,95,.55);cursor:pointer}
+.composer{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:6;
+  bottom:calc(63px + env(safe-area-inset-bottom));padding:8px 12px 10px;
+  background:rgba(13,17,43,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid rgba(255,255,255,.12)}
+.emoji-row{display:flex;gap:2px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none}
+.emoji-row::-webkit-scrollbar{display:none}
+.emoji-row button{flex:0 0 auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);
+  border-radius:999px;padding:5px 10px;font-size:17px;line-height:1.2}
+.composer-row{display:flex;gap:8px;align-items:center}
+.composer-row input{flex:1;margin:0;border-radius:999px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.1);color:#fff;padding:11px 16px}
+.composer-row input::placeholder{color:#8f96c4}
+.composer-row input:focus{outline:2px solid rgba(232,67,95,.55)}
+.composer-row .send{flex:0 0 auto;border-radius:999px;padding:11px 20px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,#ff5f7e,var(--thread));box-shadow:0 6px 18px rgba(232,67,95,.45)}
 
 /* ---------- 互选成功：双线交汇 ---------- */
 #celebrate{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
@@ -161,8 +221,6 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
   border-radius:999px;padding:2px 7px;box-shadow:0 3px 10px rgba(232,67,95,.5)}
 .card-head{display:flex;gap:12px;align-items:flex-start}
 .card-head .card-main{flex:1;min-width:0}
-.msg .avatar-mini{display:inline-block;vertical-align:-7px;width:26px;margin-right:4px}
-.msg .avatar-mini svg{width:26px;height:auto;display:block}
 
 /* ---------- 形象定制与照片 ---------- */
 .avatar-preview{text-align:center;padding:8px 0 2px}
@@ -226,14 +284,27 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
   </section>
 
   <section id="tab-world" class="hidden">
-    <p class="fate-line">同一片星空下，先聊聊再扩列</p>
-    <div class="card">
-      <div class="rules">世界频道规则：禁止脏话、手机号、网址、微信号、广告引流，违规会被拒绝发布；被多人举报的评论会被隐藏。</div>
-      <div id="world-list"></div>
+    <div class="lobby">
+      <div class="channel-bar">
+        <span class="ch-name">🌏 世界频道</span>
+        <span class="ch-live"><span class="dot"></span> 热聊中</span>
+        <span class="ch-count" id="world-count">同一片星空下</span>
+      </div>
+      <div class="announce"><span class="horn">📣</span>
+        <div class="marquee"><span>红线那头，可能是你的朋友 · 先聊聊再扩列 · 禁止脏话、手机号、网址、微信号和广告引流，违规会被拒绝发布 · 点小人可以看对方照片 ✦</span></div>
+      </div>
+      <div style="position:relative">
+        <div id="world-list"></div>
+        <div class="new-msg-pill" id="new-msg-pill" onclick="scrollWorldBottom(true)">有新消息 ↓</div>
+      </div>
     </div>
-    <div class="card">
-      <textarea id="world-input" rows="2" maxlength="200" placeholder="说点什么，先认识一下…（200字内）"></textarea>
-      <button class="primary" style="width:100%" onclick="postWorld()">发布</button>
+    <div class="composer">
+      <div class="emoji-row" id="emoji-row"></div>
+      <div class="composer-row">
+        <input id="world-input" maxlength="200" placeholder="和世界打个招呼…（200字内）" autocomplete="off"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();postWorld();}">
+        <button class="send" onclick="postWorld()">发送</button>
+      </div>
     </div>
   </section>
 
@@ -451,7 +522,7 @@ function showTab(name){
   ['discover','world','incoming','matches','me'].forEach(t=>$('tab-'+t).classList.toggle('hidden', t!==name));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
   if (name==='discover') loadDiscover(false);
-  if (name==='world') loadWorld();
+  if (name==='world'){ renderEmojiRow(); worldFirstLoad = true; loadWorld(true); startWorldPolling(); } else stopWorldPolling();
   if (name==='incoming') loadIncoming();
   if (name==='matches') loadMatches();
   if (name==='me') loadMe();
@@ -545,20 +616,71 @@ async function loadMatches(){
     : emptyHtml('红线还没牵上谁','去发现页，看看线那头有谁');
   }catch(e){ toast(e.message); }
 }
-async function loadWorld(){
+/* ---------- 世界频道：游戏大厅聊天 ---------- */
+let worldTimer = null, worldLastId = null, worldFirstLoad = true;
+const WORLD_EMOJIS = ['😀','😂','❤️','👍','🎮','✨','🧵','🌏','👋','🔥','🌙','⭐'];
+function renderEmojiRow(){
+  $('emoji-row').innerHTML = WORLD_EMOJIS.map(e=>`<button type="button" onclick="insertEmoji('${e}')">${e}</button>`).join('');
+}
+function insertEmoji(e){
+  const input = $('world-input');
+  input.value = (input.value + e).slice(0, 200);
+  input.focus();
+}
+function worldNearBottom(){
+  const el = $('world-list');
+  return el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+}
+function scrollWorldBottom(smooth){
+  const el = $('world-list');
+  el.scrollTo({top: el.scrollHeight, behavior: smooth && !reduced() ? 'smooth' : 'auto'});
+  $('new-msg-pill').style.display = 'none';
+}
+function msgHtml(m, i){
+  const time = new Date(m.at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  const tags = (m.tags||[]).slice(0,2).map(t=>`<span class="mini-tag">${esc(t)}</span>`).join('');
+  const avatarClick = m.hasPhoto && m.authorId
+    ? `class="msg-avatar clickable" onclick="openPhoto('${m.authorId}')" title="点开看照片"`
+    : `class="msg-avatar" onclick="toast('${esc(m.nickname)} · ${esc(m.city)}，去发现页看看线那头有谁')"`;
+  return `<div class="msg ${m.mine?'mine':''}" style="animation-delay:${Math.min(i,6)*40}ms">
+    <div ${avatarClick}>${avatarSvg(m.avatar)}${m.hasPhoto?'<span class="photo-dot">📷</span>':''}</div>
+    <div class="msg-body">
+      <div class="meta"><b>${esc(m.nickname)}</b><span class="mini-city">📍${esc(m.city)}</span>${tags}</div>
+      <div class="bubble">${esc(m.text)}</div>
+      <div class="msg-foot">${time}${m.mine?' · 我':` · <a href="#" onclick="reportMsg('${m.id}');return false">举报</a>`}</div>
+    </div>
+  </div>`;
+}
+async function loadWorld(forceScroll){
   try{ const {messages}=await api('/api/world');
-    $('world-list').innerHTML = messages.length ? messages.map((m,i)=>`<div class="msg" style="animation-delay:${Math.min(i,10)*45}ms">
-      <div class="meta"><span class="avatar-mini">${avatarSvg(m.avatar)}</span><b>${esc(m.nickname)}</b> · ${esc(m.city)} · ${new Date(m.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
-      ${m.mine?'':'<a href="#" onclick="reportMsg(\''+m.id+'\');return false" style="color:#bbb">举报</a>'}</div>
-      <div class="txt">${esc(m.text)}</div></div>`).join('')
-    : emptyHtml('星空下还很安静','来发第一条，让线先动一下');
+    const people = new Set(messages.map(m=>m.nickname)).size;
+    $('world-count').textContent = messages.length ? `频道里 ${people} 位朋友` : '等你来开场';
+    const lastId = messages.length ? messages[messages.length-1].id : null;
+    const changed = lastId !== worldLastId;
+    if (!changed && !worldFirstLoad) return;
+    const stick = forceScroll || worldFirstLoad || worldNearBottom();
+    worldLastId = lastId;
+    $('world-list').innerHTML =
+      `<div class="sys-msg"><span>✦ 欢迎来到世界频道 · 红线那头，可能是你的朋友 ✦<br>禁止脏话、手机号、网址、微信号和广告</span></div>` +
+      (messages.length ? messages.map(msgHtml).join('')
+        : `<div class="empty"><span class="star">✦</span>星空下还很安静<br>来发第一条，让线先动一下</div>`);
+    if (stick) requestAnimationFrame(()=>scrollWorldBottom(false));
+    else if (!worldFirstLoad) $('new-msg-pill').style.display = 'block';
+    worldFirstLoad = false;
   }catch(e){ toast(e.message); }
 }
+function startWorldPolling(){
+  stopWorldPolling();
+  worldTimer = setInterval(()=>{ if (!document.hidden) loadWorld(false); }, 8000);
+}
+function stopWorldPolling(){ if (worldTimer){ clearInterval(worldTimer); worldTimer = null; } }
 async function postWorld(){
-  try{ await api('/api/world',{method:'POST',body:{text:$('world-input').value}}); $('world-input').value=''; loadWorld(); }
+  const text = $('world-input').value.trim();
+  if (!text) { toast('先写点什么吧'); return; }
+  try{ await api('/api/world',{method:'POST',body:{text}}); $('world-input').value=''; worldLastId = null; await loadWorld(true); }
   catch(e){ toast(e.message); }
 }
-async function reportMsg(id){ try{ await api('/api/world/report',{method:'POST',body:{msgId:id}}); toast('已举报'); loadWorld(); }catch(e){toast(e.message);} }
+async function reportMsg(id){ try{ await api('/api/world/report',{method:'POST',body:{msgId:id}}); toast('已举报'); worldLastId = null; loadWorld(false); }catch(e){toast(e.message);} }
 async function loadMe(){
   try{ const {profile}=await api('/api/me'); myProfile=profile;
     $('me-card').innerHTML = profile ? cardHtml({...profile},'') + (profile.active?'':'<p class="rules">你的卡已下架，保存一次即可重新上架。</p>')
