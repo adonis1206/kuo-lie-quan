@@ -134,6 +134,57 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
 .cele-box button.primary{width:100%;padding:12px}
 .cele-box .later{background:none;color:#9aa0c4;width:100%;margin-top:6px;font-size:13.5px}
 
+/* ---------- 小地球 + 小人 ---------- */
+.earth-wrap{position:relative;width:118px;height:118px;margin:8px auto 0}
+.earth{position:absolute;left:50%;bottom:0;width:96px;height:96px;margin-left:-48px;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 32% 28%,#9fdcff,#3d9be9 45%,#1d5fb8 78%,#143f7d);
+  box-shadow:inset -14px -10px 26px rgba(0,20,60,.55),inset 8px 8px 18px rgba(255,255,255,.35),0 0 34px rgba(80,160,255,.5)}
+.earth .land{position:absolute;inset:0;width:200%;height:100%;
+  background:
+    radial-gradient(26px 17px at 18% 34%,#3fbf72 62%,transparent 63%),
+    radial-gradient(19px 25px at 33% 62%,#2fa36b 62%,transparent 63%),
+    radial-gradient(30px 18px at 55% 28%,#46c878 62%,transparent 63%),
+    radial-gradient(16px 13px at 68% 58%,#35b06a 62%,transparent 63%),
+    radial-gradient(22px 15px at 86% 38%,#3fbf72 62%,transparent 63%),
+    radial-gradient(14px 19px at 96% 66%,#2fa36b 62%,transparent 63%);
+  animation:earthSpin 26s linear infinite}
+@keyframes earthSpin{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.earth::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.5),transparent 42%)}
+.earth-person{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:56px;z-index:2;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.4));animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}
+.avatar-box{flex:0 0 auto;width:72px;text-align:center;position:relative}
+.avatar-box svg{width:64px;height:auto;display:block;margin:0 auto}
+.avatar-box.clickable{cursor:pointer}
+.avatar-box .photo-badge{position:absolute;right:2px;bottom:2px;background:var(--thread);color:#fff;font-size:11px;
+  border-radius:999px;padding:2px 7px;box-shadow:0 3px 10px rgba(232,67,95,.5)}
+.card-head{display:flex;gap:12px;align-items:flex-start}
+.card-head .card-main{flex:1;min-width:0}
+.msg .avatar-mini{display:inline-block;vertical-align:-7px;width:26px;margin-right:4px}
+.msg .avatar-mini svg{width:26px;height:auto;display:block}
+
+/* ---------- 形象定制与照片 ---------- */
+.avatar-preview{text-align:center;padding:8px 0 2px}
+.avatar-preview svg{width:104px;height:auto}
+.swatch{display:inline-block;width:30px;height:30px;border-radius:50%;margin:0 7px 8px 0;cursor:pointer;
+  border:2px solid #fff;box-shadow:0 0 0 1px var(--border);vertical-align:middle;transition:transform .15s}
+.swatch.on{box-shadow:0 0 0 2px var(--thread);transform:scale(1.14)}
+.opt-label{font-size:13px;color:var(--muted);margin:8px 0 5px}
+.photo-preview{max-width:150px;border-radius:14px;display:block;margin:8px 0;box-shadow:0 6px 18px rgba(2,4,20,.25)}
+#photo-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  background:rgba(7,9,28,.85);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:20px}
+#photo-modal.show{display:flex}
+.photo-box{background:linear-gradient(180deg,#1b2150,#12173a);color:#fff;border-radius:24px;padding:18px;
+  width:100%;max-width:400px;text-align:center;border:1px solid rgba(255,143,163,.45);
+  box-shadow:0 24px 60px rgba(0,0,0,.6);animation:celeIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.photo-box img{width:100%;max-height:62vh;object-fit:contain;border-radius:16px;background:rgba(255,255,255,.06)}
+.photo-box h3{margin:10px 0 4px;font-size:17px}
+.photo-box p{font-size:12.5px;color:#c9cdf0;line-height:1.7}
+.photo-box .row button{flex:1}
+.donate{text-align:center}
+.donate img{width:min(260px,80%);border-radius:16px;margin:12px auto 4px;display:block;box-shadow:0 8px 24px rgba(2,4,20,.3)}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   #stars{display:none}
@@ -146,6 +197,10 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
   <div class="knot">✦ ✦ ✦</div>
   <h1>扩列圈</h1>
   <p>茫茫人海，红线那头<br>可能是你的朋友</p>
+  <div class="earth-wrap" aria-hidden="true">
+    <div class="earth"><div class="land"></div></div>
+    <div class="earth-person" id="earth-person"></div>
+  </div>
   <svg class="thread-svg" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
     <path d="M6,34 C110,4 170,42 200,22 C230,2 290,40 394,12"/>
     <circle class="halo" cx="200" cy="22" r="9"/>
@@ -200,12 +255,31 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
       <label>兴趣标签（最多选 6 个）</label><div id="in-tags" style="margin:8px 0"></div>
       <label>自我介绍（不能放链接和联系方式）</label><textarea id="in-intro" rows="3" maxlength="200" placeholder="比如：周末打篮球，缺个队友"></textarea>
       <label>微信号（默认隐藏，互选后才显示）</label><input id="in-wechat" placeholder="你的微信号">
-      <button class="primary" style="width:100%" onclick="saveProfile()">保存扩列卡</button>
+      <label>我的小人形象</label>
+      <div class="avatar-preview" id="avatar-preview"></div>
+      <div class="opt-label">发型</div><div id="opt-hairStyle"></div>
+      <div class="opt-label">发色</div><div id="opt-hairColor"></div>
+      <div class="opt-label">肤色</div><div id="opt-skinColor"></div>
+      <div class="opt-label">衣服颜色</div><div id="opt-clothesColor"></div>
+      <div class="opt-label">配饰</div><div id="opt-accessory"></div>
+      <label>我的照片（可选，别人点你的小人就能看到）</label>
+      <div id="photo-area"></div>
+      <input type="file" id="in-photo" accept="image/*" onchange="onPhotoPick(event)">
+      <p class="rules">只发自己的照片，不要发他人照片。照片会被自动压缩；违规照片可被举报，被 3 人举报卡片会自动下架。</p>
+      <button class="primary" style="width:100%;margin-top:12px" onclick="saveProfile()">保存扩列卡</button>
       <div class="row">
         <button onclick="takedown()">下架我的卡</button>
         <button class="danger" onclick="deleteProfile()">删除我的卡</button>
       </div>
       <p class="rules" style="margin-top:12px">说明：不用注册密码，你的卡和这台手机浏览器绑定；换手机或清浏览器数据后需要重新建卡。基础功能免费，以后可能靠置顶、优先匹配收费。</p>
+    </div>
+    <div class="card donate">
+      <p style="font-size:14.5px;line-height:1.75">喜欢扩列圈的话，可以自愿打赏支持一下<br>不打赏也完全没关系 🧵</p>
+      <button style="margin-top:10px" onclick="toggleDonate()">💗 自愿打赏</button>
+      <div id="donate-qr" class="hidden">
+        <img src="/donate-qr.png" alt="微信收款二维码">
+        <p class="rules">微信扫一扫，金额随意，谢谢你的支持</p>
+      </div>
     </div>
   </section>
 </main>
@@ -217,6 +291,18 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
   <button data-tab="me" onclick="showTab('me')"><span class="ico">👤</span>我的</button>
 </nav>
 <div class="toast" id="toast"></div>
+
+<div id="photo-modal" role="dialog" aria-modal="true">
+  <div class="photo-box">
+    <img id="photo-img" alt="对方的照片">
+    <h3 id="photo-name"></h3>
+    <p>这是线那头的人。只发自己的照片，不要发他人照片。</p>
+    <div class="row">
+      <button class="danger" id="photo-report">举报这张卡</button>
+      <button class="primary" onclick="closePhoto()">关闭</button>
+    </div>
+  </div>
+</div>
 
 <div id="celebrate" role="dialog" aria-modal="true">
   <div class="cele-box" id="cele-box">
@@ -277,6 +363,90 @@ async function api(path, opts={}) {
   if (!r.ok) throw new Error(d.error || '出错了');
   return d;
 }
+/* ---------- 可爱小人（纯 SVG 绘制） ---------- */
+const DEFAULT_AVATAR = {hairStyle:'short',hairColor:'#2b2118',skinColor:'#ffd3a6',clothesColor:'#e8435f',accessory:'none'};
+let myAvatar = {...DEFAULT_AVATAR}, myPhoto = null;
+function avatarSvg(a){
+  a = {...DEFAULT_AVATAR, ...(a||{})};
+  const hairBack = a.hairStyle==='long'
+    ? `<path d="M22 34 Q20 78 28 88 L72 88 Q80 78 78 34 Q50 12 22 34Z" fill="${a.hairColor}"/>` : '';
+  let hairTop = '';
+  if (a.hairStyle==='short') hairTop = `<path d="M24 42 Q24 16 50 15 Q76 16 76 42 Q64 30 50 31 Q36 30 24 42Z" fill="${a.hairColor}"/>`;
+  else if (a.hairStyle==='long') hairTop = `<path d="M23 44 Q22 14 50 13 Q78 14 77 44 Q66 28 50 29 Q34 28 23 44Z" fill="${a.hairColor}"/>`;
+  else if (a.hairStyle==='bun') hairTop = `<circle cx="50" cy="12" r="10" fill="${a.hairColor}"/><path d="M24 42 Q24 16 50 15 Q76 16 76 42 Q64 30 50 31 Q36 30 24 42Z" fill="${a.hairColor}"/>`;
+  else if (a.hairStyle==='spiky') hairTop = `<path d="M25 40 L30 16 L40 28 L48 10 L56 27 L66 14 L72 30 L77 40 Q64 29 50 30 Q36 29 25 40Z" fill="${a.hairColor}"/>`;
+  else if (a.hairStyle==='curly') hairTop = `<g fill="${a.hairColor}"><circle cx="30" cy="30" r="11"/><circle cx="42" cy="20" r="12"/><circle cx="57" cy="19" r="12"/><circle cx="70" cy="30" r="11"/><circle cx="50" cy="27" r="12"/></g>`;
+  let acc = '';
+  if (a.accessory==='cap') acc = `<path d="M25 34 Q27 13 50 13 Q73 13 75 34Z" fill="#2f9fd9"/><rect x="20" y="32" width="60" height="6" rx="3" fill="#1d7fb8"/>`;
+  else if (a.accessory==='glasses') acc = `<g fill="none" stroke="#333" stroke-width="2.4"><circle cx="39" cy="47" r="8.5"/><circle cx="61" cy="47" r="8.5"/><path d="M47.5 47h5"/></g>`;
+  else if (a.accessory==='bow') acc = `<g fill="#ff5f7e"><path d="M66 18 L52 10 L54 26Z"/><path d="M66 18 L80 10 L78 26Z"/><circle cx="66" cy="18" r="4.5"/></g>`;
+  else if (a.accessory==='star') acc = `<path d="M72 12 l2.6 5.6 6.1.7 -4.5 4.2 1.2 6 -5.4-3 -5.4 3 1.2-6 -4.5-4.2 6.1-.7Z" fill="#f5c86b"/>`;
+  return `<svg viewBox="0 0 100 112" role="img" aria-label="小人形象">
+    ${hairBack}
+    <path d="M28 112 Q30 84 50 82 Q70 84 72 112Z" fill="${a.clothesColor}"/>
+    <path d="M42 84 Q50 92 58 84 L55 96 Q50 100 45 96Z" fill="rgba(255,255,255,.85)"/>
+    <circle cx="50" cy="46" r="27" fill="${a.skinColor}"/>
+    <circle cx="31" cy="55" r="5" fill="#ffb3c1" opacity=".8"/><circle cx="69" cy="55" r="5" fill="#ffb3c1" opacity=".8"/>
+    <circle cx="40" cy="47" r="3" fill="#26222e"/><circle cx="60" cy="47" r="3" fill="#26222e"/>
+    <circle cx="41" cy="46" r="1" fill="#fff"/><circle cx="61" cy="46" r="1" fill="#fff"/>
+    <path d="M44 58 Q50 63 56 58" fill="none" stroke="#b3543f" stroke-width="2.4" stroke-linecap="round"/>
+    ${hairTop}${acc}
+  </svg>`;
+}
+function renderEarthPerson(){ $('earth-person').innerHTML = avatarSvg(myAvatar); }
+const HAIR_LABELS = {short:'短发',long:'长发',bun:'丸子头',spiky:'刺猬头',curly:'卷发'};
+const ACC_LABELS = {none:'无',cap:'棒球帽',glasses:'眼镜',bow:'蝴蝶结',star:'星星发夹'};
+function renderAvatarOptions(){
+  const opts = META.avatarOptions || {};
+  $('avatar-preview').innerHTML = avatarSvg(myAvatar);
+  const chips = (key, labels) => (opts[key]||[]).map(v=>
+    `<span class="chip ${myAvatar[key]===v?'on':''}" onclick="setAvatar('${key}','${v}')">${labels[v]||v}</span>`).join('');
+  const swatches = key => (opts[key]||[]).map(v=>
+    `<span class="swatch ${myAvatar[key]===v?'on':''}" style="background:${v}" onclick="setAvatar('${key}','${v}')"></span>`).join('');
+  $('opt-hairStyle').innerHTML = chips('hairStyle', HAIR_LABELS);
+  $('opt-accessory').innerHTML = chips('accessory', ACC_LABELS);
+  $('opt-hairColor').innerHTML = swatches('hairColor');
+  $('opt-skinColor').innerHTML = swatches('skinColor');
+  $('opt-clothesColor').innerHTML = swatches('clothesColor');
+  renderEarthPerson();
+}
+function setAvatar(key, val){ myAvatar[key]=val; renderAvatarOptions(); }
+function renderPhotoArea(){
+  $('photo-area').innerHTML = myPhoto
+    ? `<img class="photo-preview" src="${myPhoto}" alt="我的照片"><button class="small danger" onclick="removePhoto()">删除照片</button>`
+    : '<p class="rules">还没传照片，别人只能看到你的小人。</p>';
+}
+function removePhoto(){ myPhoto = null; $('in-photo').value=''; renderPhotoArea(); toast('照片已移除，保存后生效'); }
+function onPhotoPick(ev){
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { toast('请选择图片文件'); return; }
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(img.src);
+    const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    let quality = 0.82, dataUrl = canvas.toDataURL('image/jpeg', quality);
+    while (dataUrl.length > 280 * 1024 && quality > 0.3) { quality -= 0.12; dataUrl = canvas.toDataURL('image/jpeg', quality); }
+    if (dataUrl.length > 300 * 1024) { toast('这张照片太大了，换一张试试'); return; }
+    myPhoto = dataUrl; renderPhotoArea(); toast('照片已选好，记得点保存');
+  };
+  img.onerror = () => toast('这张图片打不开，换一张试试');
+  img.src = URL.createObjectURL(file);
+}
+async function openPhoto(id){
+  try{
+    const d = await api('/api/photo?id=' + encodeURIComponent(id));
+    $('photo-img').src = d.photo;
+    $('photo-name').textContent = d.nickname + ' 的照片';
+    $('photo-report').onclick = () => { closePhoto(); report(id); };
+    $('photo-modal').classList.add('show');
+  }catch(e){ toast(e.message); }
+}
+function closePhoto(){ $('photo-modal').classList.remove('show'); $('photo-img').src=''; }
+function toggleDonate(){ $('donate-qr').classList.toggle('hidden'); }
 function showTab(name){
   ['discover','world','incoming','matches','me'].forEach(t=>$('tab-'+t).classList.toggle('hidden', t!==name));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
@@ -288,9 +458,16 @@ function showTab(name){
 }
 function cardHtml(p, actions, i){
   return `<div class="card person-card" id="card-${p.id}" style="animation-delay:${Math.min(i||0,8)*70}ms">
-    <div><span class="nick">${esc(p.nickname)}</span><span class="city">📍${esc(p.city)}</span></div>
-    <div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
-    <div class="intro">${esc(p.intro||'')}</div>
+    <div class="card-head">
+      <div class="avatar-box ${p.hasPhoto?'clickable':''}" ${p.hasPhoto?`onclick="openPhoto('${p.id}')" title="点开看照片"`:''}>
+        ${avatarSvg(p.avatar)}${p.hasPhoto?'<span class="photo-badge">📷 照片</span>':''}
+      </div>
+      <div class="card-main">
+        <div><span class="nick">${esc(p.nickname)}</span><span class="city">📍${esc(p.city)}</span></div>
+        <div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div class="intro">${esc(p.intro||'')}</div>
+      </div>
+    </div>
     ${p.wechat?`<div class="wechat"><span>微信号：<b>${esc(p.wechat)}</b></span><button class="small" onclick="copyText('${esc(p.wechat)}')">复制</button></div>`:''}
     ${actions||''}
   </div>`;
@@ -371,7 +548,7 @@ async function loadMatches(){
 async function loadWorld(){
   try{ const {messages}=await api('/api/world');
     $('world-list').innerHTML = messages.length ? messages.map((m,i)=>`<div class="msg" style="animation-delay:${Math.min(i,10)*45}ms">
-      <div class="meta"><b>${esc(m.nickname)}</b> · ${esc(m.city)} · ${new Date(m.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+      <div class="meta"><span class="avatar-mini">${avatarSvg(m.avatar)}</span><b>${esc(m.nickname)}</b> · ${esc(m.city)} · ${new Date(m.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
       ${m.mine?'':'<a href="#" onclick="reportMsg(\''+m.id+'\');return false" style="color:#bbb">举报</a>'}</div>
       <div class="txt">${esc(m.text)}</div></div>`).join('')
     : emptyHtml('星空下还很安静','来发第一条，让线先动一下');
@@ -387,7 +564,9 @@ async function loadMe(){
     $('me-card').innerHTML = profile ? cardHtml({...profile},'') + (profile.active?'':'<p class="rules">你的卡已下架，保存一次即可重新上架。</p>')
       : emptyHtml('你还没有扩列卡','填下面的表单，把线抛出去吧');
     $('form-title').textContent = profile ? '编辑我的扩列卡' : '建我的扩列卡';
-    if (profile){ $('in-nick').value=profile.nickname; $('in-city').value=profile.city; $('in-intro').value=profile.intro; $('in-wechat').value=profile.wechat; myTags=new Set(profile.tags); renderTagChips(); }
+    if (profile){ $('in-nick').value=profile.nickname; $('in-city').value=profile.city; $('in-intro').value=profile.intro; $('in-wechat').value=profile.wechat; myTags=new Set(profile.tags); renderTagChips();
+      myAvatar = {...DEFAULT_AVATAR, ...(profile.avatar||{})}; myPhoto = profile.photo || null; }
+    renderAvatarOptions(); renderPhotoArea();
   }catch(e){ toast(e.message); }
 }
 function renderTagChips(){
@@ -396,7 +575,7 @@ function renderTagChips(){
 function toggleTag(t){ myTags.has(t)?myTags.delete(t):(myTags.size<6?myTags.add(t):toast('最多选 6 个')); renderTagChips(); }
 async function saveProfile(){
   try{
-    await api('/api/profile',{method:'POST',body:{nickname:$('in-nick').value,city:$('in-city').value,tags:[...myTags],intro:$('in-intro').value,wechat:$('in-wechat').value}});
+    await api('/api/profile',{method:'POST',body:{nickname:$('in-nick').value,city:$('in-city').value,tags:[...myTags],intro:$('in-intro').value,wechat:$('in-wechat').value,avatar:myAvatar,photo:myPhoto}});
     toast('保存成功，线已经抛出去啦'); loadMe();
   }catch(e){ toast(e.message); }
 }
@@ -408,6 +587,10 @@ async function deleteProfile(){ if(!confirm('确定删除你的扩列卡吗？�
   $('f-tag').innerHTML = '<option value="">全部兴趣</option>' + META.tags.map(t=>`<option>${t}</option>`).join('');
   $('in-city').innerHTML = META.cities.map(c=>`<option>${c}</option>`).join('');
   renderTagChips();
+  renderAvatarOptions(); renderPhotoArea();
+  try{ const {profile}=await api('/api/me');
+    if (profile){ myProfile=profile; myAvatar={...DEFAULT_AVATAR,...(profile.avatar||{})}; myPhoto=profile.photo||null; renderAvatarOptions(); renderPhotoArea(); }
+  }catch(e){}
   loadDiscover(false);
 })();
 </script>
