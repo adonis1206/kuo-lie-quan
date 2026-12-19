@@ -321,7 +321,7 @@ async function handler(req, res) {
     // 世界频道
     if (req.method === 'GET' && pathname === '/api/world') {
       const msgs = state.messages.filter(m => !m.deleted && new Set(state.msgReports.filter(r => r.msgId === m.id).map(r => r.fromId)).size < 3)
-        .slice(-100).map(m => { const author = profileById(m.fromId); return { id: m.id, nickname: m.nickname, city: m.city, text: m.text, at: m.at, mine: me ? m.fromId === me.id : false, avatar: sanitizeAvatar(author && author.avatar) }; });
+        .slice(-100).map(m => { const author = profileById(m.fromId); return { id: m.id, authorId: m.fromId, nickname: m.nickname, city: m.city, text: m.text, at: m.at, mine: me ? m.fromId === me.id : false, avatar: sanitizeAvatar(author && author.avatar), tags: author ? (author.tags || []).slice(0, 2) : [], hasPhoto: !!(author && author.photo) }; });
       return send(res, 200, { messages: msgs });
     }
     if (req.method === 'POST' && pathname === '/api/world') {
