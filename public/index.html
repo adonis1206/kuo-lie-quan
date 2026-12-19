@@ -243,6 +243,56 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
 .donate{text-align:center}
 .donate img{width:min(260px,80%);border-radius:16px;margin:12px auto 4px;display:block;box-shadow:0 8px 24px rgba(2,4,20,.3)}
 
+
+/* ---------- 缘分地球（定位） ---------- */
+.globe-card{padding:14px 14px 12px}
+.globe-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.globe-head h3{font-size:16px}
+.globe-head .globe-note{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right}
+.globe-viewport{position:relative;border-radius:16px;overflow:hidden;height:300px;touch-action:none;cursor:grab;
+  background:radial-gradient(120% 130% at 50% 0%,#274b8f,#16265c 55%,#0d173f);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -30px 50px rgba(0,0,30,.45)}
+.globe-viewport:active{cursor:grabbing}
+.globe-world{position:absolute;left:0;top:0;width:100%;aspect-ratio:2/1;transform-origin:0 0;will-change:transform}
+.globe-world svg.map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.globe-marker{position:absolute;transform:translate(-50%,-92%);cursor:pointer;text-align:center;z-index:2;
+  filter:drop-shadow(0 3px 5px rgba(0,0,20,.5))}
+.globe-marker .mk-person{display:block;margin:0 auto}
+.globe-marker .mk-person svg{width:100%;height:auto;display:block}
+.globe-marker .mk-dot{display:none;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ff8fa3 55%,var(--thread));
+  box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 12px 3px rgba(255,95,126,.75)}
+.globe-marker .mk-name{display:none;background:rgba(10,14,40,.82);color:#fff;border-radius:999px;
+  padding:1px 8px;font-size:11px;white-space:nowrap;margin-top:1px;border:1px solid rgba(255,143,163,.5)}
+.globe-viewport.zoomed .globe-marker .mk-name{display:inline-block}
+.globe-viewport.far .globe-marker .mk-person{display:none}
+.globe-viewport.far .globe-marker .mk-dot{display:block}
+.globe-marker.mine .mk-dot{background:radial-gradient(circle at 35% 30%,#fff,#ffe1a3 55%,var(--gold));
+  box-shadow:0 0 0 2px #fff,0 0 14px 4px rgba(245,200,107,.85)}
+.globe-marker .mk-pin{width:2px;height:9px;background:linear-gradient(180deg,rgba(255,255,255,.9),transparent);margin:0 auto}
+.globe-controls{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;flex-direction:column;gap:6px}
+.globe-controls button{width:38px;height:38px;border-radius:12px;font-size:19px;line-height:1;padding:0;
+  background:rgba(13,17,43,.82);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px)}
+.globe-hint{position:absolute;left:10px;bottom:10px;z-index:4;font-size:11px;color:#c9cdf0;
+  background:rgba(13,17,43,.66);border-radius:999px;padding:4px 10px;pointer-events:none}
+.globe-pop{margin-top:10px;background:#fff5f7;border:1px solid #ffd3dc;border-radius:14px;padding:10px 12px;display:none}
+.globe-pop.show{display:block;animation:msgIn .35s ease both}
+.globe-pop .row{margin-top:8px}
+/* ---------- 聊天改头像 ---------- */
+.composer-row .avatar-btn{flex:0 0 auto;width:44px;height:44px;border-radius:50%;padding:0;overflow:hidden;position:relative;
+  background:linear-gradient(160deg,rgba(255,255,255,.25),rgba(255,255,255,.08));
+  border:2px solid rgba(255,143,163,.7);display:flex;align-items:flex-end;justify-content:center}
+.composer-row .avatar-btn svg{width:38px;height:auto;display:block}
+.composer-row .avatar-btn .edit-badge{position:absolute;right:-1px;bottom:-1px;background:var(--thread);color:#fff;
+  font-size:9px;border-radius:999px;padding:1px 4px;line-height:1.4}
+#avatar-modal{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(7,9,28,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#avatar-modal.show{display:flex}
+.avatar-sheet{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .4s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.avatar-sheet h3{text-align:center;font-size:17px}
+.avatar-sheet .avatar-preview svg{width:120px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   #stars{display:none}
@@ -268,6 +318,20 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
 </header>
 <main>
   <section id="tab-discover">
+    <div class="card globe-card">
+      <div class="globe-head"><h3>🌏 缘分地球</h3><span class="globe-note">位置只显示城市级<br>大概位置</span></div>
+      <div class="globe-viewport far" id="globe-viewport">
+        <div class="globe-world" id="globe-world"></div>
+        <div class="globe-hint">拖动地球 · 双指或按钮缩放</div>
+        <div class="globe-controls">
+          <button type="button" aria-label="放大地球" onclick="globeZoom(1.45)">＋</button>
+          <button type="button" aria-label="缩小地球" onclick="globeZoom(1/1.45)">－</button>
+          <button type="button" aria-label="回到全景" onclick="globeReset()">◎</button>
+        </div>
+      </div>
+      <div class="globe-pop" id="globe-pop"></div>
+      <p class="rules" style="margin-top:8px">放大后小人会变大，点小人看看线那头是谁。大家只按所选城市标个大概位置，不收集 GPS 精确位置。</p>
+    </div>
     <div class="card">
       <div class="filters">
         <select id="f-city"><option value="">全部城市</option></select>
@@ -301,6 +365,7 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
     <div class="composer">
       <div class="emoji-row" id="emoji-row"></div>
       <div class="composer-row">
+        <button type="button" class="avatar-btn" id="world-avatar-btn" onclick="openAvatarEditor()" title="改头像" aria-label="改头像"></button>
         <input id="world-input" maxlength="200" placeholder="和世界打个招呼…（200字内）" autocomplete="off"
           onkeydown="if(event.key==='Enter'){event.preventDefault();postWorld();}">
         <button class="send" onclick="postWorld()">发送</button>
@@ -331,7 +396,9 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
       <div class="opt-label">发型</div><div id="opt-hairStyle"></div>
       <div class="opt-label">发色</div><div id="opt-hairColor"></div>
       <div class="opt-label">肤色</div><div id="opt-skinColor"></div>
+      <div class="opt-label">服装</div><div id="opt-clothesStyle"></div>
       <div class="opt-label">衣服颜色</div><div id="opt-clothesColor"></div>
+      <div class="opt-label">表情</div><div id="opt-expression"></div>
       <div class="opt-label">配饰</div><div id="opt-accessory"></div>
       <label>我的照片（可选，别人点你的小人就能看到）</label>
       <div id="photo-area"></div>
@@ -371,6 +438,24 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
     <div class="row">
       <button class="danger" id="photo-report">举报这张卡</button>
       <button class="primary" onclick="closePhoto()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="avatar-modal" role="dialog" aria-modal="true">
+  <div class="avatar-sheet">
+    <h3>🎨 改我的小人头像</h3>
+    <div class="avatar-preview" id="ed-avatar-preview"></div>
+    <div class="opt-label">发型</div><div id="ed-opt-hairStyle"></div>
+    <div class="opt-label">发色</div><div id="ed-opt-hairColor"></div>
+    <div class="opt-label">肤色</div><div id="ed-opt-skinColor"></div>
+    <div class="opt-label">服装</div><div id="ed-opt-clothesStyle"></div>
+    <div class="opt-label">衣服颜色</div><div id="ed-opt-clothesColor"></div>
+    <div class="opt-label">表情</div><div id="ed-opt-expression"></div>
+    <div class="opt-label">配饰</div><div id="ed-opt-accessory"></div>
+    <div class="row">
+      <button onclick="closeAvatarEditor()">取消</button>
+      <button class="primary" onclick="saveAvatarEditor()">保存头像</button>
     </div>
   </div>
 </div>
@@ -434,54 +519,198 @@ async function api(path, opts={}) {
   if (!r.ok) throw new Error(d.error || '出错了');
   return d;
 }
-/* ---------- 可爱小人（纯 SVG 绘制） ---------- */
-const DEFAULT_AVATAR = {hairStyle:'short',hairColor:'#2b2118',skinColor:'#ffd3a6',clothesColor:'#e8435f',accessory:'none'};
+/* ---------- Bitmoji 风立体小人（纯 SVG 分层 + 渐变阴影营造 3D 感） ---------- */
+const DEFAULT_AVATAR = {hairStyle:'short',hairColor:'#2b2118',skinColor:'#ffd3a6',clothesStyle:'hoodie',clothesColor:'#e8435f',accessory:'none',expression:'smile'};
 let myAvatar = {...DEFAULT_AVATAR}, myPhoto = null;
+let __svgUid = 0;
+function shade(hex, f){ /* f>0 提亮，f<0 压暗 */
+  const n = parseInt(String(hex).slice(1), 16);
+  if (isNaN(n)) return hex;
+  const c = [n>>16&255, n>>8&255, n&255].map(v => Math.max(0, Math.min(255, Math.round(f>0 ? v+(255-v)*f : v*(1+f)))));
+  return '#' + c.map(v=>v.toString(16).padStart(2,'0')).join('');
+}
 function avatarSvg(a){
   a = {...DEFAULT_AVATAR, ...(a||{})};
-  const hairBack = a.hairStyle==='long'
-    ? `<path d="M22 34 Q20 78 28 88 L72 88 Q80 78 78 34 Q50 12 22 34Z" fill="${a.hairColor}"/>` : '';
-  let hairTop = '';
-  if (a.hairStyle==='short') hairTop = `<path d="M24 42 Q24 16 50 15 Q76 16 76 42 Q64 30 50 31 Q36 30 24 42Z" fill="${a.hairColor}"/>`;
-  else if (a.hairStyle==='long') hairTop = `<path d="M23 44 Q22 14 50 13 Q78 14 77 44 Q66 28 50 29 Q34 28 23 44Z" fill="${a.hairColor}"/>`;
-  else if (a.hairStyle==='bun') hairTop = `<circle cx="50" cy="12" r="10" fill="${a.hairColor}"/><path d="M24 42 Q24 16 50 15 Q76 16 76 42 Q64 30 50 31 Q36 30 24 42Z" fill="${a.hairColor}"/>`;
-  else if (a.hairStyle==='spiky') hairTop = `<path d="M25 40 L30 16 L40 28 L48 10 L56 27 L66 14 L72 30 L77 40 Q64 29 50 30 Q36 29 25 40Z" fill="${a.hairColor}"/>`;
-  else if (a.hairStyle==='curly') hairTop = `<g fill="${a.hairColor}"><circle cx="30" cy="30" r="11"/><circle cx="42" cy="20" r="12"/><circle cx="57" cy="19" r="12"/><circle cx="70" cy="30" r="11"/><circle cx="50" cy="27" r="12"/></g>`;
-  let acc = '';
-  if (a.accessory==='cap') acc = `<path d="M25 34 Q27 13 50 13 Q73 13 75 34Z" fill="#2f9fd9"/><rect x="20" y="32" width="60" height="6" rx="3" fill="#1d7fb8"/>`;
-  else if (a.accessory==='glasses') acc = `<g fill="none" stroke="#333" stroke-width="2.4"><circle cx="39" cy="47" r="8.5"/><circle cx="61" cy="47" r="8.5"/><path d="M47.5 47h5"/></g>`;
-  else if (a.accessory==='bow') acc = `<g fill="#ff5f7e"><path d="M66 18 L52 10 L54 26Z"/><path d="M66 18 L80 10 L78 26Z"/><circle cx="66" cy="18" r="4.5"/></g>`;
-  else if (a.accessory==='star') acc = `<path d="M72 12 l2.6 5.6 6.1.7 -4.5 4.2 1.2 6 -5.4-3 -5.4 3 1.2-6 -4.5-4.2 6.1-.7Z" fill="#f5c86b"/>`;
-  return `<svg viewBox="0 0 100 112" role="img" aria-label="小人形象">
-    ${hairBack}
-    <path d="M28 112 Q30 84 50 82 Q70 84 72 112Z" fill="${a.clothesColor}"/>
-    <path d="M42 84 Q50 92 58 84 L55 96 Q50 100 45 96Z" fill="rgba(255,255,255,.85)"/>
-    <circle cx="50" cy="46" r="27" fill="${a.skinColor}"/>
-    <circle cx="31" cy="55" r="5" fill="#ffb3c1" opacity=".8"/><circle cx="69" cy="55" r="5" fill="#ffb3c1" opacity=".8"/>
-    <circle cx="40" cy="47" r="3" fill="#26222e"/><circle cx="60" cy="47" r="3" fill="#26222e"/>
-    <circle cx="41" cy="46" r="1" fill="#fff"/><circle cx="61" cy="46" r="1" fill="#fff"/>
-    <path d="M44 58 Q50 63 56 58" fill="none" stroke="#b3543f" stroke-width="2.4" stroke-linecap="round"/>
+  const u = 'g' + (++__svgUid);
+  const skin=a.skinColor, skinD=shade(skin,-.16), skinL=shade(skin,.28);
+  const hair=a.hairColor, hairD=shade(hair,-.28), hairL=shade(hair,.34);
+  const cloth=a.clothesColor, clothD=shade(cloth,-.24), clothL=shade(cloth,.3);
+  /* 后层头发（长发/马尾垂在身体后） */
+  let hairBack='';
+  if (a.hairStyle==='long') hairBack=`<path d="M20 40 Q15 92 27 104 L73 104 Q85 92 80 40 Q50 8 20 40Z" fill="url(#${u}h)"/>`;
+  else if (a.hairStyle==='ponytail') hairBack=`<path d="M74 26 Q96 44 88 86 Q84 100 74 96 Q82 58 66 34Z" fill="url(#${u}h)"/>`;
+  else if (a.hairStyle==='bob') hairBack=`<path d="M19 44 Q17 76 28 82 L72 82 Q83 76 81 44 Q50 8 19 44Z" fill="url(#${u}h)"/>`;
+  /* 腿和鞋 */
+  const legs = a.clothesStyle==='dress'
+    ? `<rect x="39" y="96" width="8" height="14" rx="4" fill="${skin}"/><rect x="53" y="96" width="8" height="14" rx="4" fill="${skin}"/>
+       <ellipse cx="42" cy="112" rx="8" ry="4" fill="#33304a"/><ellipse cx="58" cy="112" rx="8" ry="4" fill="#33304a"/>`
+    : `<path d="M36 94 h28 l2 14 h-13 l-3-9 -3 9 H34Z" fill="#3c4066"/>
+       <ellipse cx="40" cy="111" rx="9" ry="4.5" fill="#fff"/><ellipse cx="60" cy="111" rx="9" ry="4.5" fill="#fff"/>
+       <path d="M31 111 h18 M51 111 h18" stroke="${cloth}" stroke-width="2.4"/>`;
+  /* 手臂（袖子+手） */
+  const shortSleeve = a.clothesStyle==='tee' || a.clothesStyle==='dress';
+  const arms = shortSleeve
+    ? `<path d="M31 76 Q18 84 17 98" stroke="${skin}" stroke-width="10" fill="none" stroke-linecap="round"/>
+       <path d="M69 76 Q82 84 83 98" stroke="${skin}" stroke-width="10" fill="none" stroke-linecap="round"/>
+       <circle cx="17" cy="100" r="6" fill="${skin}"/><circle cx="83" cy="100" r="6" fill="${skin}"/>`
+    : `<path d="M31 74 Q17 84 16 99" stroke="url(#${u}c)" stroke-width="13" fill="none" stroke-linecap="round"/>
+       <path d="M69 74 Q83 84 84 99" stroke="url(#${u}c)" stroke-width="13" fill="none" stroke-linecap="round"/>
+       <circle cx="16" cy="101" r="6.5" fill="${skin}"/><circle cx="84" cy="101" r="6.5" fill="${skin}"/>`;
+  /* 服装款式 */
+  let clothes='';
+  if (a.clothesStyle==='hoodie') clothes=`
+    <path d="M36 66 Q50 56 64 66 L68 78 Q50 68 32 78Z" fill="${clothD}"/>
+    <path d="M29 112 Q28 74 50 71 Q72 74 71 112Z" fill="url(#${u}c)"/>
+    <path d="M43 73 l-2 12 M57 73 l2 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="41" cy="87" r="2.2" fill="#fff"/><circle cx="59" cy="87" r="2.2" fill="#fff"/>
+    <path d="M38 98 h24 l-3 12 H41Z" fill="${clothD}" opacity=".65"/>`;
+  else if (a.clothesStyle==='tee') clothes=`
+    <path d="M29 100 Q28 73 50 70 Q72 73 71 100Z" fill="url(#${u}c)"/>
+    <path d="M29 74 L16 84 L24 94 L30 88Z M71 74 L84 84 L76 94 L70 88Z" fill="url(#${u}c)"/>
+    <path d="M41 71 Q50 79 59 71 Q50 76 41 71Z" fill="${clothD}"/>
+    <path d="M50 82 l2.4 5 5.5.7 -4 3.8 1 5.4 -4.9-2.7 -4.9 2.7 1-5.4 -4-3.8 5.5-.7Z" fill="#fff" opacity=".92"/>`;
+  else if (a.clothesStyle==='jacket') clothes=`
+    <path d="M29 112 Q28 73 50 70 Q72 73 71 112Z" fill="#f4f5fb"/>
+    <path d="M29 112 Q27 72 44 70 L47 112Z M71 112 Q73 72 56 70 L53 112Z" fill="url(#${u}c)"/>
+    <path d="M44 70 L50 82 L56 70 L60 76 L50 90 L40 76Z" fill="${clothD}"/>
+    <path d="M47 88 v24 M53 88 v24" stroke="${clothD}" stroke-width="2"/>`;
+  else if (a.clothesStyle==='dress') clothes=`
+    <path d="M36 70 Q50 76 64 70 L76 104 Q50 114 24 104Z" fill="url(#${u}c)"/>
+    <path d="M24 104 Q50 114 76 104 L74 98 Q50 107 26 98Z" fill="${clothL}"/>
+    <path d="M37 84 Q50 90 63 84 L64 90 Q50 96 36 90Z" fill="#fff" opacity=".85"/>
+    <circle cx="50" cy="80" r="3.4" fill="#f5c86b"/>`;
+  else if (a.clothesStyle==='sweater') clothes=`
+    <path d="M29 112 Q28 74 50 71 Q72 74 71 112Z" fill="url(#${u}c)"/>
+    <rect x="40" y="66" width="20" height="9" rx="4" fill="${clothD}"/>
+    <path d="M29 88 Q50 94 71 88 L71 96 Q50 102 29 96Z" fill="#fff" opacity=".75"/>
+    <path d="M29 102 Q50 108 71 102 L71 108 Q50 114 29 108Z" fill="${clothD}" opacity=".6"/>`;
+  else clothes=`
+    <path d="M29 112 Q28 74 50 71 Q72 74 71 112Z" fill="url(#${u}c)"/>
+    <path d="M41 71 L50 82 L59 71 L63 77 L50 90 L37 77Z" fill="#fff"/>
+    <path d="M50 90 v22" stroke="${clothD}" stroke-width="2"/>
+    <circle cx="50" cy="96" r="1.8" fill="#fff"/><circle cx="50" cy="104" r="1.8" fill="#fff"/>
+    <rect x="57" y="90" width="9" height="8" rx="1.5" fill="${clothD}" opacity=".55"/>`;
+  /* 表情 */
+  const eyeL = a.expression==='wink'
+    ? `<path d="M32 46 Q38 50 44 46" stroke="#26222e" stroke-width="2.8" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="38" cy="46" rx="4.6" ry="5.6" fill="#fff"/><circle cx="38" cy="47" r="3.4" fill="#4a2f22"/><circle cx="38" cy="47" r="1.7" fill="#1c1410"/><circle cx="39.4" cy="45.4" r="1.2" fill="#fff"/>
+       <path d="M33.5 42.5 Q38 39.5 42.5 42.5" stroke="#26222e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const eyeR = `<ellipse cx="62" cy="46" rx="4.6" ry="5.6" fill="#fff"/><circle cx="62" cy="47" r="3.4" fill="#4a2f22"/><circle cx="62" cy="47" r="1.7" fill="#1c1410"/><circle cx="63.4" cy="45.4" r="1.2" fill="#fff"/>
+    <path d="M57.5 42.5 Q62 39.5 66.5 42.5" stroke="#26222e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  let mouth='';
+  if (a.expression==='grin') mouth=`<path d="M41 57 Q50 68 59 57 Q50 62 41 57Z" fill="#8c3b2e"/><path d="M43.5 58.5 Q50 62 56.5 58.5 L55 61 Q50 63.5 45 61Z" fill="#fff"/>`;
+  else if (a.expression==='wow') mouth=`<ellipse cx="50" cy="60" rx="4.4" ry="5.4" fill="#8c3b2e"/><ellipse cx="50" cy="62.6" rx="2.8" ry="2.2" fill="#e87a8a"/>`;
+  else mouth=`<path d="M42 57 Q50 64.5 58 57" fill="none" stroke="#b3543f" stroke-width="2.8" stroke-linecap="round"/>`;
+  /* 前层头发（带高光） */
+  const shine = `<path d="M32 30 Q44 18 60 20" stroke="${hairL}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/>`;
+  let hairTop='';
+  if (a.hairStyle==='short') hairTop=`<path d="M21 44 Q19 12 50 11 Q81 12 79 44 Q72 27 54 26 Q34 25 21 44Z" fill="url(#${u}h)"/>${shine}`;
+  else if (a.hairStyle==='long') hairTop=`<path d="M20 46 Q18 10 50 9 Q82 10 80 46 Q74 24 50 24 Q26 24 20 46Z" fill="url(#${u}h)"/>${shine}
+    <path d="M24 44 Q22 72 28 86 M76 44 Q78 72 72 86" stroke="${hairD}" stroke-width="3" fill="none" opacity=".5"/>`;
+  else if (a.hairStyle==='bun') hairTop=`<circle cx="50" cy="9" r="11" fill="url(#${u}h)"/><circle cx="46" cy="6" r="3.6" fill="${hairL}" opacity=".8"/>
+    <path d="M21 44 Q19 13 50 12 Q81 13 79 44 Q72 27 54 26 Q34 25 21 44Z" fill="url(#${u}h)"/>${shine}`;
+  else if (a.hairStyle==='spiky') hairTop=`<path d="M22 42 L27 13 L38 26 L46 6 L55 24 L65 9 L71 27 L79 16 L78 42 Q66 26 50 26 Q34 26 22 42Z" fill="url(#${u}h)"/>`;
+  else if (a.hairStyle==='curly') hairTop=`<g fill="url(#${u}h)"><circle cx="27" cy="32" r="12"/><circle cx="38" cy="19" r="13"/><circle cx="52" cy="15" r="13"/><circle cx="66" cy="20" r="12"/><circle cx="74" cy="33" r="11"/><circle cx="50" cy="27" r="12"/></g>
+    <circle cx="42" cy="16" r="3.4" fill="${hairL}" opacity=".8"/><circle cx="62" cy="18" r="3" fill="${hairL}" opacity=".7"/>`;
+  else if (a.hairStyle==='ponytail') hairTop=`<circle cx="71" cy="22" r="5" fill="#ff5f7e"/>
+    <path d="M21 44 Q19 12 50 11 Q81 12 79 44 Q72 27 54 26 Q34 25 21 44Z" fill="url(#${u}h)"/>${shine}`;
+  else if (a.hairStyle==='bob') hairTop=`<path d="M19 48 Q17 10 50 9 Q83 10 81 48 Q80 66 74 74 L70 44 Q50 28 30 44 L26 74 Q20 66 19 48Z" fill="url(#${u}h)"/>${shine}`;
+  else if (a.hairStyle==='mohawk') hairTop=`<path d="M42 34 Q40 4 50 2 Q60 4 58 34 Q50 27 42 34Z" fill="url(#${u}h)"/>
+    <path d="M21 42 Q24 20 40 17 L40 30 Q30 30 21 42Z M79 42 Q76 20 60 17 L60 30 Q70 30 79 42Z" fill="${hairD}" opacity=".85"/>`;
+  /* 配饰 */
+  let acc='';
+  if (a.accessory==='cap') acc=`<path d="M22 36 Q25 10 50 10 Q75 10 78 36Z" fill="#2f9fd9"/><path d="M22 36 Q25 10 50 10 L50 36Z" fill="#57b8e8"/>
+    <path d="M14 37 Q50 29 86 37 Q86 44 50 42 Q14 44 14 37Z" fill="#1d7fb8"/><circle cx="50" cy="11" r="3.4" fill="#f5c86b"/>`;
+  else if (a.accessory==='glasses') acc=`<g fill="rgba(255,255,255,.14)" stroke="#2c2c3c" stroke-width="2.8"><rect x="28" y="38" width="19" height="16" rx="6"/><rect x="53" y="38" width="19" height="16" rx="6"/><path d="M47 44h6" fill="none"/></g>`;
+  else if (a.accessory==='sunglasses') acc=`<g><path d="M26 39 h22 l-2.4 13 Q37 56 29 51Z M52 39 h22 l-3 12 Q63 56 54.4 52Z" fill="#22243a"/>
+    <path d="M30 42 l8 8 M56 42 l8 8" stroke="rgba(255,255,255,.55)" stroke-width="2.4"/><path d="M48 42h4" stroke="#22243a" stroke-width="3"/></g>`;
+  else if (a.accessory==='bow') acc=`<g><path d="M70 16 L52 5 Q48 16 54 26Z M70 16 L88 5 Q92 16 86 26Z" fill="#ff5f7e"/>
+    <path d="M70 16 L56 9 M70 16 L84 9" stroke="#d63a58" stroke-width="2"/><circle cx="70" cy="16" r="5" fill="#e8435f"/></g>`;
+  else if (a.accessory==='star') acc=`<path d="M76 8 l3 6.4 7 .8 -5.2 4.8 1.4 6.9 -6.2-3.5 -6.2 3.5 1.4-6.9 -5.2-4.8 7-.8Z" fill="#f5c86b" stroke="#e0a83e" stroke-width="1.4"/>`;
+  else if (a.accessory==='headphones') acc=`<path d="M20 48 Q18 12 50 11 Q82 12 80 48" fill="none" stroke="#33304a" stroke-width="6"/>
+    <rect x="12" y="42" width="14" height="24" rx="7" fill="#e8435f"/><rect x="74" y="42" width="14" height="24" rx="7" fill="#e8435f"/>
+    <rect x="16" y="48" width="6" height="12" rx="3" fill="#ff8fa3"/><rect x="78" y="48" width="6" height="12" rx="3" fill="#ff8fa3"/>`;
+  return `<svg viewBox="0 0 100 118" role="img" aria-label="小人形象">
+    <defs>
+      <radialGradient id="${u}s" cx="38%" cy="30%" r="80%">
+        <stop offset="0%" stop-color="${skinL}"/><stop offset="55%" stop-color="${skin}"/><stop offset="100%" stop-color="${skinD}"/>
+      </radialGradient>
+      <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${hairL}"/><stop offset="45%" stop-color="${hair}"/><stop offset="100%" stop-color="${hairD}"/>
+      </linearGradient>
+      <linearGradient id="${u}c" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${clothL}"/><stop offset="50%" stop-color="${cloth}"/><stop offset="100%" stop-color="${clothD}"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="50" cy="113" rx="27" ry="4.6" fill="rgba(10,10,40,.22)"/>
+    ${hairBack}${legs}${arms}${clothes}
+    <rect x="43" y="62" width="14" height="13" rx="5" fill="${skinD}"/>
+    <circle cx="21" cy="47" r="6.4" fill="url(#${u}s)"/><circle cx="79" cy="47" r="6.4" fill="url(#${u}s)"/>
+    <ellipse cx="50" cy="43" rx="29" ry="30" fill="url(#${u}s)"/>
+    <ellipse cx="39" cy="27" rx="13" ry="8" fill="#fff" opacity=".28"/>
+    <circle cx="29" cy="56" r="5.6" fill="#ff9db0" opacity=".75"/><circle cx="71" cy="56" r="5.6" fill="#ff9db0" opacity=".75"/>
+    <path d="M32 37 Q38 34 44 37 M56 37 Q62 34 68 37" stroke="${hairD}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    ${eyeL}${eyeR}
+    <path d="M50 50 Q52 54 49.6 55.4" stroke="${skinD}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    ${mouth}
     ${hairTop}${acc}
   </svg>`;
 }
-function renderEarthPerson(){ $('earth-person').innerHTML = avatarSvg(myAvatar); }
-const HAIR_LABELS = {short:'短发',long:'长发',bun:'丸子头',spiky:'刺猬头',curly:'卷发'};
-const ACC_LABELS = {none:'无',cap:'棒球帽',glasses:'眼镜',bow:'蝴蝶结',star:'星星发夹'};
+function renderEarthPerson(){
+  $('earth-person').innerHTML = avatarSvg(myAvatar);
+  const btn = $('world-avatar-btn');
+  if (btn) btn.innerHTML = avatarSvg(myAvatar) + '<span class="edit-badge">改头像</span>';
+}
+const HAIR_LABELS = {short:'短发',long:'长发',bun:'丸子头',spiky:'刺猬头',curly:'卷发',ponytail:'马尾',bob:'波波头',mohawk:'莫西干'};
+const ACC_LABELS = {none:'无',cap:'棒球帽',glasses:'眼镜',bow:'蝴蝶结',star:'星星发夹',headphones:'耳机',sunglasses:'墨镜'};
+const CLOTHES_LABELS = {hoodie:'卫衣',tee:'T恤',jacket:'外套',dress:'连衣裙',sweater:'毛衣',shirt:'衬衫'};
+const EXPR_LABELS = {smile:'微笑',grin:'大笑',wink:'眨眼',wow:'惊讶'};
 function renderAvatarOptions(){
   const opts = META.avatarOptions || {};
-  $('avatar-preview').innerHTML = avatarSvg(myAvatar);
   const chips = (key, labels) => (opts[key]||[]).map(v=>
     `<span class="chip ${myAvatar[key]===v?'on':''}" onclick="setAvatar('${key}','${v}')">${labels[v]||v}</span>`).join('');
   const swatches = key => (opts[key]||[]).map(v=>
     `<span class="swatch ${myAvatar[key]===v?'on':''}" style="background:${v}" onclick="setAvatar('${key}','${v}')"></span>`).join('');
-  $('opt-hairStyle').innerHTML = chips('hairStyle', HAIR_LABELS);
-  $('opt-accessory').innerHTML = chips('accessory', ACC_LABELS);
-  $('opt-hairColor').innerHTML = swatches('hairColor');
-  $('opt-skinColor').innerHTML = swatches('skinColor');
-  $('opt-clothesColor').innerHTML = swatches('clothesColor');
+  const groups = {
+    hairStyle: chips('hairStyle', HAIR_LABELS), accessory: chips('accessory', ACC_LABELS),
+    clothesStyle: chips('clothesStyle', CLOTHES_LABELS), expression: chips('expression', EXPR_LABELS),
+    hairColor: swatches('hairColor'), skinColor: swatches('skinColor'), clothesColor: swatches('clothesColor'),
+  };
+  for (const prefix of ['', 'ed-']) {
+    const preview = $(prefix + 'avatar-preview');
+    if (preview) preview.innerHTML = avatarSvg(myAvatar);
+    for (const [key, html] of Object.entries(groups)) {
+      const el = $(prefix + 'opt-' + key);
+      if (el) el.innerHTML = html;
+    }
+  }
   renderEarthPerson();
 }
 function setAvatar(key, val){ myAvatar[key]=val; renderAvatarOptions(); }
+/* 世界频道改头像：弹窗复用同一套定制组件，取消则还原 */
+let avatarBackup = null;
+function openAvatarEditor(){
+  if (!myProfile) { toast('先建一张扩列卡，就能改小人头像啦'); showTab('me'); return; }
+  avatarBackup = {...myAvatar};
+  renderAvatarOptions();
+  $('avatar-modal').classList.add('show');
+}
+function closeAvatarEditor(){
+  if (avatarBackup) { myAvatar = avatarBackup; avatarBackup = null; renderAvatarOptions(); }
+  $('avatar-modal').classList.remove('show');
+}
+async function saveAvatarEditor(){
+  try{
+    const d = await api('/api/avatar', {method:'POST', body:{avatar:myAvatar}});
+    myAvatar = {...DEFAULT_AVATAR, ...d.avatar};
+    if (myProfile) myProfile.avatar = myAvatar;
+    avatarBackup = null;
+    $('avatar-modal').classList.remove('show');
+    renderAvatarOptions();
+    toast('头像换好啦，频道里就是新小人了');
+    worldLastId = null; loadWorld(false);
+  }catch(e){ toast(e.message); }
+}
 function renderPhotoArea(){
   $('photo-area').innerHTML = myPhoto
     ? `<img class="photo-preview" src="${myPhoto}" alt="我的照片"><button class="small danger" onclick="removePhoto()">删除照片</button>`
@@ -522,7 +751,7 @@ function showTab(name){
   ['discover','world','incoming','matches','me'].forEach(t=>$('tab-'+t).classList.toggle('hidden', t!==name));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
   if (name==='discover') loadDiscover(false);
-  if (name==='world'){ renderEmojiRow(); worldFirstLoad = true; loadWorld(true); startWorldPolling(); } else stopWorldPolling();
+  if (name==='world'){ renderEmojiRow(); renderEarthPerson(); worldFirstLoad = true; loadWorld(true); startWorldPolling(); } else stopWorldPolling();
   if (name==='incoming') loadIncoming();
   if (name==='matches') loadMatches();
   if (name==='me') loadMe();
@@ -548,6 +777,7 @@ function emptyHtml(title, sub){
 }
 function copyText(t){ navigator.clipboard?.writeText(t).then(()=>toast('已复制，去微信添加吧')); }
 async function loadDiscover(random){
+  loadGlobe();
   try{
     const qs = new URLSearchParams({city:$('f-city').value, tag:$('f-tag').value, q:$('f-q').value, random:random?'1':''});
     const {cards} = await api('/api/discover?'+qs);
@@ -560,6 +790,168 @@ async function loadDiscover(random){
       </div>`, i)).join('')
       : emptyHtml('线那头暂时还没有人','把链接发给朋友，让他们也来建卡吧');
   }catch(e){ toast(e.message); }
+}
+/* ---------- 缘分地球：按城市级粗略坐标定位，可拖动/缩放 ---------- */
+/* 简化大陆轮廓（经纬度多边形，等距圆柱投影），纯前端绘制，不用外部地图服务 */
+const CONTINENTS = [
+  /* 北美洲 */ [[-168,66],[-140,70],[-125,71],[-110,68],[-95,69],[-85,66],[-80,62],[-78,58],[-65,50],[-56,47],[-65,44],[-70,42],[-74,39],[-76,35],[-80,32],[-81,26],[-84,30],[-89,30],[-94,29],[-97,26],[-97,22],[-94,18],[-90,21],[-87,21],[-88,16],[-83,9],[-79,9],[-83,15],[-92,15],[-97,16],[-102,20],[-105,23],[-110,24],[-114,29],[-117,33],[-122,37],[-124,46],[-130,54],[-145,60],[-158,58],[-165,60]],
+  /* 格陵兰 */ [[-45,60],[-30,68],[-22,70],[-25,76],[-40,80],[-55,76],[-54,66]],
+  /* 南美洲 */ [[-79,9],[-72,12],[-64,10],[-52,5],[-44,-3],[-35,-8],[-39,-15],[-41,-23],[-48,-26],[-52,-33],[-58,-39],[-65,-41],[-65,-45],[-68,-50],[-69,-54],[-71,-54],[-74,-50],[-73,-44],[-73,-37],[-71,-30],[-70,-20],[-70,-18],[-75,-15],[-79,-8],[-80,-4],[-77,4]],
+  /* 非洲 */ [[-6,35],[3,37],[10,37],[11,34],[20,32],[30,31],[32,31],[35,28],[38,22],[40,15],[43,12],[48,11],[51,12],[48,5],[42,-2],[40,-10],[39,-18],[36,-22],[33,-26],[28,-33],[20,-35],[17,-32],[15,-27],[12,-18],[13,-10],[9,-1],[9,4],[4,6],[-3,5],[-8,5],[-13,8],[-17,15],[-17,21],[-15,25],[-10,31]],
+  /* 欧洲 */ [[-9,37],[-9,43],[-2,44],[0,46],[-5,48],[0,50],[5,53],[8,55],[8,57],[18,56],[21,55],[24,58],[28,59],[30,60],[28,66],[25,71],[18,69],[12,65],[5,61],[5,59],[10,59],[18,60],[12,54],[14,50],[10,46],[7,44],[3,43],[3,42],[0,39],[-2,37]],
+  /* 亚洲 */ [[30,60],[40,64],[50,68],[65,69],[80,73],[95,76],[110,74],[125,72],[140,72],[155,70],[170,67],[178,65],[170,60],[160,55],[156,51],[142,50],[141,45],[135,35],[129,33],[122,31],[120,26],[114,22],[108,15],[106,9],[103,6],[100,8],[98,14],[94,17],[91,22],[88,22],[85,19],[80,13],[77,8],[75,13],[72,20],[68,23],[66,25],[61,25],[57,27],[52,26],[50,29],[48,30],[44,29],[43,33],[36,36],[30,36],[27,37],[30,41],[28,45],[30,50],[28,55]],
+  /* 东南亚岛屿（简化） */ [[95,5],[103,1],[110,-1],[118,-2],[125,-1],[131,-3],[136,-2],[141,-3],[146,-6],[150,-9],[142,-8],[136,-7],[128,-8],[120,-9],[112,-7],[105,-6],[98,2]],
+  /* 澳大利亚 */ [[113,-22],[114,-28],[115,-34],[118,-35],[124,-33],[130,-32],[133,-32],[136,-35],[139,-37],[144,-38],[147,-38],[150,-37],[153,-32],[153,-27],[151,-24],[149,-20],[146,-19],[143,-15],[142,-11],[141,-13],[141,-17],[140,-18],[136,-15],[136,-12],[132,-11],[130,-13],[126,-14],[122,-17],[118,-20],[114,-21]],
+  /* 日本（简化） */ [[130,31],[133,34],[137,35],[140,36],[141,40],[142,44],[140,43],[139,38],[136,34],[132,33]],
+];
+function globeMapSvg(){
+  const pt = ([lon,lat]) => `${((lon+180)*2).toFixed(0)},${((90-lat)*2).toFixed(0)}`;
+  let grat = '';
+  for (let lon=-150; lon<180; lon+=30) grat += `<line x1="${(lon+180)*2}" y1="0" x2="${(lon+180)*2}" y2="360"/>`;
+  for (let lat=-60; lat<90; lat+=30) grat += `<line x1="0" y1="${(90-lat)*2}" x2="720" y2="${(90-lat)*2}"/>`;
+  const land = CONTINENTS.map(c=>`<polygon points="${c.map(pt).join(' ')}"/>`).join('');
+  return `<svg class="map" viewBox="0 0 720 360" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="ocean" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b5aa8"/><stop offset="55%" stop-color="#1d4390"/><stop offset="100%" stop-color="#142c66"/>
+    </linearGradient></defs>
+    <rect width="720" height="360" fill="url(#ocean)"/>
+    <g stroke="rgba(255,255,255,.13)" stroke-width="1">${grat}</g>
+    <g fill="#3fae6d" stroke="#2c7d4f" stroke-width="1.6" stroke-linejoin="round">${land}</g>
+    <ellipse cx="360" cy="180" rx="355" ry="175" fill="none" stroke="rgba(160,210,255,.35)" stroke-width="2"/>
+  </svg>`;
+}
+const globe = { k: 1.9, tx: 0, ty: 0, cards: [], inited: false };
+function globeClamp(){
+  const vp = $('globe-viewport'), w = vp.clientWidth, h = vp.clientHeight;
+  const ww = w * globe.k, wh = (w/2) * globe.k;
+  globe.tx = ww <= w ? (w - ww)/2 : Math.min(0, Math.max(w - ww, globe.tx));
+  globe.ty = wh <= h ? (h - wh)/2 : Math.min(0, Math.max(h - wh, globe.ty));
+}
+function globeApply(){
+  const vp = $('globe-viewport');
+  if (!vp) return;
+  globeClamp();
+  $('globe-world').style.transform = `translate(${globe.tx}px,${globe.ty}px) scale(${globe.k})`;
+  vp.classList.toggle('far', globe.k < 1.55);
+  vp.classList.toggle('zoomed', globe.k >= 2.1);
+  /* 标记表观大小随缩放变大（小人），缩小时变小头像圆点；除以 k 抵消世界缩放 */
+  const apparent = Math.max(20, Math.min(56, 18 + 17*(globe.k - 1)));
+  vp.querySelectorAll('.globe-marker').forEach(mk => {
+    const person = mk.querySelector('.mk-person'), dot = mk.querySelector('.mk-dot'), name = mk.querySelector('.mk-name');
+    if (person) person.style.width = (apparent/globe.k) + 'px';
+    if (dot) { const d = Math.max(11, apparent*0.42)/globe.k; dot.style.width = d+'px'; dot.style.height = d+'px'; }
+    if (name) name.style.fontSize = (11/globe.k) + 'px';
+  });
+}
+function globeFocus(lon, lat, k){
+  const vp = $('globe-viewport'), w = vp.clientWidth, h = vp.clientHeight;
+  globe.k = k;
+  globe.tx = w/2 - ((lon+180)/360) * w * k;
+  globe.ty = h/2 - ((90-lat)/180) * (w/2) * k;
+  globeApply();
+}
+function globeReset(){ globeFocus(106, 34, 1.9); }
+function globeZoom(factor, cx, cy){
+  const vp = $('globe-viewport');
+  const rect = vp.getBoundingClientRect();
+  const px = cx === undefined ? rect.width/2 : cx, py = cy === undefined ? rect.height/2 : cy;
+  const newK = Math.max(1, Math.min(6, globe.k * factor));
+  const ratio = newK / globe.k;
+  globe.tx = px - (px - globe.tx) * ratio;
+  globe.ty = py - (py - globe.ty) * ratio;
+  globe.k = newK;
+  globeApply();
+}
+function globeRender(){
+  const byCity = {};
+  const markers = globe.cards.map(p => {
+    if (!p.coord) return '';
+    const [lat, lon] = p.coord;
+    const idx = (byCity[p.city] = (byCity[p.city]||0) + 1) - 1;
+    /* 同城多人时小角度散开，避免完全重叠 */
+    const ang = idx * 2.399, dist = idx === 0 ? 0 : 1.1 + idx*0.35;
+    const jLon = lon + Math.cos(ang)*dist, jLat = lat + Math.sin(ang)*dist*0.7;
+    const x = ((jLon+180)/360*100).toFixed(2), y = ((90-jLat)/180*100).toFixed(2);
+    return `<div class="globe-marker ${p.mine?'mine':''}" style="left:${x}%;top:${y}%" onclick="globePop('${p.id}')" title="${esc(p.nickname)} · ${esc(p.city)}">
+      <span class="mk-person">${avatarSvg(p.avatar)}</span>
+      <span class="mk-dot"></span>
+      <span class="mk-name">${p.mine?'⭐ 我':esc(p.nickname)}</span>
+      <div class="mk-pin"></div>
+    </div>`;
+  }).join('');
+  $('globe-world').innerHTML = globeMapSvg() + markers;
+  globeApply();
+}
+async function loadGlobe(){
+  try{
+    const {cards} = await api('/api/globe');
+    globe.cards = cards;
+    globeRender();
+  }catch(e){ /* 地球加载失败不打扰发现页 */ }
+}
+function globePop(id){
+  const p = globe.cards.find(c => c.id === id);
+  if (!p) return;
+  const pop = $('globe-pop');
+  pop.innerHTML = `
+    <div class="card-head">
+      <div class="avatar-box ${p.hasPhoto?'clickable':''}" ${p.hasPhoto?`onclick="openPhoto('${p.id}')"`:''} style="width:56px">
+        ${avatarSvg(p.avatar)}${p.hasPhoto?'<span class="photo-badge">📷</span>':''}
+      </div>
+      <div class="card-main">
+        <div><span class="nick">${esc(p.nickname)}${p.mine?'（我）':''}</span><span class="city">📍${esc(p.city)}附近</span></div>
+        <div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div class="intro">${esc(p.intro||'')}</div>
+      </div>
+    </div>
+    ${p.wechat?`<div class="wechat"><span>微信号：<b>${esc(p.wechat)}</b></span><button class="small" onclick="copyText('${esc(p.wechat)}')">复制</button></div>`:''}
+    <div class="row">
+      ${p.mine?'':`<button class="primary" onclick="like('${p.id}')">🧵 想认识</button>`}
+      <button onclick="$('globe-pop').classList.remove('show')">关闭</button>
+    </div>`;
+  pop.classList.add('show');
+}
+function globeInitGestures(){
+  const vp = $('globe-viewport');
+  if (!vp || globe.inited) return;
+  globe.inited = true;
+  const pointers = new Map();
+  let lastDist = 0, moved = false;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('.globe-controls') || e.target.closest('.globe-marker')) return;
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    vp.setPointerCapture(e.pointerId);
+    moved = false;
+    if (pointers.size === 2) {
+      const [a,b] = [...pointers.values()];
+      lastDist = Math.hypot(a.x-b.x, a.y-b.y);
+    }
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pointers.size === 1) {
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      if (Math.abs(dx)+Math.abs(dy) > 2) moved = true;
+      globe.tx += dx; globe.ty += dy; globeApply();
+    } else if (pointers.size === 2) {
+      const [a,b] = [...pointers.values()];
+      const dist = Math.hypot(a.x-b.x, a.y-b.y);
+      const rect = vp.getBoundingClientRect();
+      if (lastDist > 0 && dist > 0) globeZoom(dist/lastDist, (a.x+b.x)/2-rect.left, (a.y+b.y)/2-rect.top);
+      lastDist = dist; moved = true;
+    }
+  });
+  const end = e => { pointers.delete(e.pointerId); lastDist = 0; };
+  vp.addEventListener('pointerup', end);
+  vp.addEventListener('pointercancel', end);
+  vp.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = vp.getBoundingClientRect();
+    globeZoom(e.deltaY < 0 ? 1.15 : 1/1.15, e.clientX-rect.left, e.clientY-rect.top);
+  }, {passive:false});
+  addEventListener('resize', globeApply);
 }
 function celebrate(wechat){
   celeWechat = wechat || '';
@@ -710,6 +1102,7 @@ async function deleteProfile(){ if(!confirm('确定删除你的扩列卡吗？�
   $('in-city').innerHTML = META.cities.map(c=>`<option>${c}</option>`).join('');
   renderTagChips();
   renderAvatarOptions(); renderPhotoArea();
+  globeInitGestures(); globeReset();
   try{ const {profile}=await api('/api/me');
     if (profile){ myProfile=profile; myAvatar={...DEFAULT_AVATAR,...(profile.avatar||{})}; myPhoto=profile.photo||null; renderAvatarOptions(); renderPhotoArea(); }
   }catch(e){}
