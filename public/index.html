@@ -3,45 +3,156 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>扩列圈 · 按兴趣找搭子</title>
+<title>扩列圈 · 红线那头，可能是你的朋友</title>
 <style>
-:root{--green:#07c160;--bg:#f6f7f8;--card:#fff;--text:#1a1a1a;--muted:#888;--border:#e6e6e6;--danger:#e64340}
+:root{
+  --bg:#0b1026;--bg2:#141b3d;--card:rgba(255,255,255,.96);--text:#1c1e33;--muted:#8a8fa8;
+  --thread:#e8435f;--thread-soft:#ff8fa3;--gold:#f5c86b;--green:#07c160;--danger:#e64340;--border:#e4e6f2;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);max-width:560px;margin:0 auto;padding-bottom:76px}
-header{background:var(--green);color:#fff;padding:18px 16px 14px}
-header h1{font-size:22px}header p{font-size:13px;opacity:.9;margin-top:4px}
-main{padding:12px}
-.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+html{background:var(--bg)}
+body{
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);
+  max-width:560px;margin:0 auto;padding-bottom:84px;min-height:100vh;position:relative;
+  background:
+    radial-gradient(120% 60% at 85% -5%,rgba(232,67,95,.22),transparent 55%),
+    radial-gradient(100% 55% at 5% 0%,rgba(90,110,255,.25),transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 320px);
+  background-attachment:fixed;
+}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header,main,nav{position:relative;z-index:1}
+
+/* ---------- 头部：星图 + 红线 ---------- */
+header{padding:26px 20px 8px;color:#fff;text-align:center}
+header .knot{font-size:13px;letter-spacing:.35em;color:var(--gold);opacity:.95}
+header h1{font-size:30px;letter-spacing:.12em;margin:6px 0 2px;text-shadow:0 2px 18px rgba(232,67,95,.45)}
+header p{font-size:13px;color:#c9cdf0;line-height:1.7}
+.thread-svg{display:block;width:100%;height:44px;margin-top:2px;overflow:visible}
+.thread-svg path{fill:none;stroke:var(--thread);stroke-width:2;stroke-linecap:round;
+  stroke-dasharray:6 7;filter:drop-shadow(0 0 5px rgba(232,67,95,.8));
+  animation:threadFlow 2.6s linear infinite}
+.thread-svg circle{fill:#fff}
+.thread-svg .halo{fill:rgba(255,143,163,.35);animation:haloPulse 2.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes threadFlow{to{stroke-dashoffset:-26}}
+@keyframes haloPulse{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.5);opacity:1}}
+
+main{padding:12px 14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;
+  box-shadow:0 10px 30px rgba(2,4,20,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
 .nick{font-size:18px;font-weight:700}.city{color:var(--muted);font-size:13px;margin-left:6px}
-.tags{margin:8px 0}.tag{display:inline-block;background:#e8f8ef;color:#0a8a4a;border-radius:999px;padding:3px 10px;font-size:12px;margin:0 4px 4px 0}
-.intro{font-size:14px;line-height:1.6;color:#333;white-space:pre-wrap;word-break:break-word}
-.wechat{background:#e8f8ef;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.tags{margin:8px 0}.tag{display:inline-block;background:#fff0f3;color:#c92a47;border-radius:999px;padding:3px 10px;font-size:12px;margin:0 4px 4px 0}
+.intro{font-size:14px;line-height:1.65;color:#3a3d55;white-space:pre-wrap;word-break:break-word}
+.wechat{background:#e8f8ef;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-button{border:none;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer;background:#eee;color:#333}
-button.primary{background:var(--green);color:#fff;flex:1}
+button{border:none;border-radius:12px;padding:10px 16px;font-size:15px;cursor:pointer;background:#eef0f8;color:#3a3d55;transition:transform .15s}
+button:active{transform:scale(.96)}
+button.primary{background:linear-gradient(135deg,#ff5f7e,var(--thread));color:#fff;flex:1;
+  box-shadow:0 6px 18px rgba(232,67,95,.4);font-weight:600}
 button.danger{background:#fdecec;color:var(--danger)}
 button.small{padding:6px 12px;font-size:13px}
-input,select,textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px 12px;font-size:15px;margin:6px 0 12px;background:#fff}
+input,select,textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:15px;margin:6px 0 12px;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(232,67,95,.45);border-color:transparent}
 label{font-size:14px;font-weight:600}
-.chip{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:13px;margin:0 6px 8px 0;cursor:pointer;background:#fff}
-.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:13px;margin:0 6px 8px 0;cursor:pointer;background:#fff;transition:all .2s}
+.chip.on{background:linear-gradient(135deg,#ff5f7e,var(--thread));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(232,67,95,.35)}
 .filters{display:flex;gap:8px}.filters select,.filters input{margin:0}
 .filters>*{flex:1}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid var(--border);display:flex}
-nav button{flex:1;background:none;border-radius:0;padding:10px 0 12px;font-size:12px;color:var(--muted)}
-nav button.on{color:var(--green);font-weight:700}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:5;
+  background:rgba(13,17,43,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid rgba(255,255,255,.12);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border-radius:0;padding:9px 0 11px;font-size:12px;color:#9aa0c4}
+nav button.on{color:#fff;font-weight:700}
+nav button.on .ico{filter:drop-shadow(0 0 7px rgba(255,143,163,.95))}
 nav .ico{display:block;font-size:19px;margin-bottom:2px}
-.empty{text-align:center;color:var(--muted);padding:40px 16px;font-size:14px;line-height:1.8}
-.msg{padding:10px 0;border-bottom:1px solid #f0f0f0}
-.msg .meta{font-size:12px;color:var(--muted);margin-bottom:3px}
-.msg .txt{font-size:15px;line-height:1.55;word-break:break-word}
+.empty{text-align:center;color:#b9bee2;padding:44px 18px;font-size:14px;line-height:2}
+.card .empty{color:var(--muted);padding:22px 10px}
+.empty .star{display:block;font-size:26px;margin-bottom:6px;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
 .rules{font-size:12px;color:var(--muted);line-height:1.7}
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;display:none;max-width:90%}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(20,16,40,.92);color:#fff;
+  padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;display:none;max-width:90%;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);border:1px solid rgba(255,143,163,.4)}
 .hidden{display:none}
+.fate-line{text-align:center;color:#aab0d8;font-size:12.5px;letter-spacing:.08em;margin:2px 0 14px}
+
+/* ---------- 发现页：卡片被红线牵着出现 ---------- */
+#discover-list,#incoming-list,#matches-list{position:relative}
+#discover-list::before,#incoming-list::before,#matches-list::before{
+  content:"";position:absolute;left:50%;top:-6px;bottom:10px;width:2px;transform:translateX(-50%);
+  background:repeating-linear-gradient(180deg,rgba(255,143,163,.55) 0 6px,transparent 6px 13px);
+  animation:threadDrift 1.8s linear infinite;pointer-events:none}
+@keyframes threadDrift{to{background-position:0 13px}}
+.person-card{position:relative;animation:cardIn .65s cubic-bezier(.2,.9,.25,1.15) both}
+.person-card::before{content:"";position:absolute;top:-7px;left:50%;width:11px;height:11px;border-radius:50%;
+  transform:translateX(-50%);background:#fff;box-shadow:0 0 0 3px rgba(232,67,95,.35),0 0 14px 4px rgba(255,143,163,.8)}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.965)}to{opacity:1;transform:none}}
+.person-card.liked{animation:likeGlow .7s ease both}
+@keyframes likeGlow{
+  0%{box-shadow:0 10px 30px rgba(2,4,20,.45)}
+  35%{box-shadow:0 0 0 3px rgba(232,67,95,.75),0 0 42px 10px rgba(255,95,126,.65);transform:scale(1.02)}
+  100%{opacity:0;transform:translateY(-16px) scale(.97)}}
+.heart-pop{position:absolute;top:38%;left:50%;font-size:44px;pointer-events:none;z-index:3;
+  animation:heartPop .7s ease both;text-shadow:0 0 22px rgba(255,95,126,.9)}
+@keyframes heartPop{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}
+  40%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}
+  100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
+
+/* ---------- 世界频道：消息像星光浮现 ---------- */
+.msg{padding:10px 0;border-bottom:1px solid #eef0f8;animation:msgIn .55s ease both}
+.msg:last-child{border-bottom:none}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.msg .meta{font-size:12px;color:var(--muted);margin-bottom:3px}
+.msg .meta::before{content:"✦ ";color:var(--gold)}
+.msg .txt{font-size:15px;line-height:1.55;word-break:break-word}
+
+/* ---------- 互选成功：双线交汇 ---------- */
+#celebrate{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  background:rgba(7,9,28,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:22px}
+#celebrate.show{display:flex}
+.cele-box{background:linear-gradient(180deg,#1b2150,#12173a);color:#fff;border-radius:24px;padding:26px 22px 22px;
+  width:100%;max-width:380px;text-align:center;position:relative;overflow:hidden;
+  border:1px solid rgba(255,143,163,.45);box-shadow:0 24px 60px rgba(0,0,0,.6);
+  animation:celeIn .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes celeIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
+.cele-box h2{font-size:23px;letter-spacing:.06em;margin:4px 0 6px}
+.cele-box p{font-size:13.5px;color:#c9cdf0;line-height:1.75}
+.cele-svg{width:100%;height:92px;overflow:visible}
+.cele-svg path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:220;stroke-dashoffset:220;
+  animation:drawLine 1.1s ease forwards}
+.cele-svg .l1{stroke:var(--thread-soft);filter:drop-shadow(0 0 6px rgba(255,95,126,.9))}
+.cele-svg .l2{stroke:var(--gold);filter:drop-shadow(0 0 6px rgba(245,200,107,.9));animation-delay:.15s}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+.cele-svg .meet{fill:#fff;opacity:0;animation:meetGlow .6s ease .95s forwards}
+@keyframes meetGlow{from{opacity:0}to{opacity:1}}
+.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd9a0;pointer-events:none;
+  box-shadow:0 0 10px 3px rgba(245,200,107,.8);animation:sparkFly 1.15s ease-out both}
+@keyframes sparkFly{0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+.cele-wechat{background:rgba(255,255,255,.1);border:1px dashed rgba(255,143,163,.6);border-radius:14px;
+  padding:12px;margin:16px 0 14px;font-size:16px}
+.cele-box button.primary{width:100%;padding:12px}
+.cele-box .later{background:none;color:#9aa0c4;width:100%;margin-top:6px;font-size:13.5px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #stars{display:none}
+}
 </style>
 </head>
 <body>
-<header><h1>扩列圈</h1><p>按兴趣和同城找搭子 · 双方都点「想认识」才显示微信号</p></header>
+<canvas id="stars" aria-hidden="true"></canvas>
+<header>
+  <div class="knot">✦ ✦ ✦</div>
+  <h1>扩列圈</h1>
+  <p>茫茫人海，红线那头<br>可能是你的朋友</p>
+  <svg class="thread-svg" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M6,34 C110,4 170,42 200,22 C230,2 290,40 394,12"/>
+    <circle class="halo" cx="200" cy="22" r="9"/>
+    <circle cx="200" cy="22" r="3.2"/>
+    <circle cx="6" cy="34" r="2.4"/><circle cx="394" cy="12" r="2.4"/>
+  </svg>
+</header>
 <main>
   <section id="tab-discover">
     <div class="card">
@@ -53,12 +164,14 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
         <input id="f-q" placeholder="搜昵称 / 介绍 / 兴趣">
         <button class="small" style="flex:0 0 auto" onclick="loadDiscover(true)">🎲 随机刷</button>
       </div>
-      <div class="row"><button class="primary" onclick="loadDiscover(false)">筛选</button></div>
+      <div class="row"><button class="primary" onclick="loadDiscover(false)">看看线那头有谁</button></div>
     </div>
+    <p class="fate-line">每一次相遇，都是线先动了</p>
     <div id="discover-list"></div>
   </section>
 
   <section id="tab-world" class="hidden">
+    <p class="fate-line">同一片星空下，先聊聊再扩列</p>
     <div class="card">
       <div class="rules">世界频道规则：禁止脏话、手机号、网址、微信号、广告引流，违规会被拒绝发布；被多人举报的评论会被隐藏。</div>
       <div id="world-list"></div>
@@ -69,8 +182,14 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
     </div>
   </section>
 
-  <section id="tab-incoming" class="hidden"><div id="incoming-list"></div></section>
-  <section id="tab-matches" class="hidden"><div id="matches-list"></div></section>
+  <section id="tab-incoming" class="hidden">
+    <p class="fate-line">有人在向你靠近</p>
+    <div id="incoming-list"></div>
+  </section>
+  <section id="tab-matches" class="hidden">
+    <p class="fate-line">红线已经牵上的朋友</p>
+    <div id="matches-list"></div>
+  </section>
 
   <section id="tab-me" class="hidden">
     <div class="card" id="me-card"></div>
@@ -94,16 +213,63 @@ nav .ico{display:block;font-size:19px;margin-bottom:2px}
   <button data-tab="discover" class="on" onclick="showTab('discover')"><span class="ico">🧭</span>发现</button>
   <button data-tab="world" onclick="showTab('world')"><span class="ico">🌍</span>世界频道</button>
   <button data-tab="incoming" onclick="showTab('incoming')"><span class="ico">💌</span>想认识你</button>
-  <button data-tab="matches" onclick="showTab('matches')"><span class="ico">🤝</span>已匹配</button>
+  <button data-tab="matches" onclick="showTab('matches')"><span class="ico">🧵</span>已匹配</button>
   <button data-tab="me" onclick="showTab('me')"><span class="ico">👤</span>我的</button>
 </nav>
 <div class="toast" id="toast"></div>
+
+<div id="celebrate" role="dialog" aria-modal="true">
+  <div class="cele-box" id="cele-box">
+    <svg class="cele-svg" viewBox="0 0 320 92" aria-hidden="true">
+      <path class="l1" d="M8,78 C90,10 130,84 160,46"/>
+      <path class="l2" d="M312,78 C230,10 190,84 160,46"/>
+      <circle class="meet" cx="160" cy="46" r="5"/>
+    </svg>
+    <h2>红线牵上了 🧵</h2>
+    <p>你们都想认识彼此。<br>线那头的人，可能就是你的朋友。</p>
+    <div class="cele-wechat">微信号：<b id="cele-wechat-id"></b></div>
+    <button class="primary" onclick="copyCeleWechat()">复制微信号，去打招呼</button>
+    <button class="later" onclick="closeCelebrate()">稍后再说</button>
+  </div>
+</div>
+
 <script>
+/* 星空：轻量 canvas，低端机也流畅；减少动态效果时直接跳过 */
+(function starfield(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.getElementById('stars'), ctx = cv.getContext('2d');
+  let stars = [], W = 0, H = 0, last = 0;
+  function resize(){
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n = Math.min(90, Math.round(W * H / 16000));
+    stars = Array.from({length:n}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.3 + .4, p: Math.random()*Math.PI*2, s: .4 + Math.random()*.9
+    }));
+  }
+  function frame(t){
+    requestAnimationFrame(frame);
+    if (document.hidden || t - last < 50) return; /* 约 20fps 足够闪烁，省电 */
+    last = t;
+    ctx.clearRect(0,0,W,H);
+    for (const st of stars){
+      const a = .25 + .75 * Math.abs(Math.sin(st.p + t/1400 * st.s));
+      ctx.globalAlpha = a; ctx.fillStyle = '#e8ebff';
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(frame);
+})();
+
 let token = localStorage.getItem('klq_token');
 if (!token) { token = (crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2)) + '-' + Math.random().toString(36).slice(2); localStorage.setItem('klq_token', token); }
-let META = {tags:[],cities:[]}, myTags = new Set(), myProfile = null;
+let META = {tags:[],cities:[]}, myTags = new Set(), myProfile = null, celeWechat = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; setTimeout(()=>el.style.display='none',2600); }
 async function api(path, opts={}) {
   const r = await fetch(path, {method: opts.method||'GET', headers:{'Content-Type':'application/json','x-device-token':token}, body: opts.body?JSON.stringify(opts.body):undefined});
@@ -120,8 +286,8 @@ function showTab(name){
   if (name==='matches') loadMatches();
   if (name==='me') loadMe();
 }
-function cardHtml(p, actions){
-  return `<div class="card" id="card-${p.id}">
+function cardHtml(p, actions, i){
+  return `<div class="card person-card" id="card-${p.id}" style="animation-delay:${Math.min(i||0,8)*70}ms">
     <div><span class="nick">${esc(p.nickname)}</span><span class="city">📍${esc(p.city)}</span></div>
     <div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
     <div class="intro">${esc(p.intro||'')}</div>
@@ -129,49 +295,86 @@ function cardHtml(p, actions){
     ${actions||''}
   </div>`;
 }
+function emptyHtml(title, sub){
+  return `<div class="empty"><span class="star">✦</span>${title}<br>${sub}</div>`;
+}
 function copyText(t){ navigator.clipboard?.writeText(t).then(()=>toast('已复制，去微信添加吧')); }
 async function loadDiscover(random){
   try{
     const qs = new URLSearchParams({city:$('f-city').value, tag:$('f-tag').value, q:$('f-q').value, random:random?'1':''});
     const {cards} = await api('/api/discover?'+qs);
-    $('discover-list').innerHTML = cards.length ? cards.map(p=>cardHtml(p,`
+    $('discover-list').innerHTML = cards.length ? cards.map((p,i)=>cardHtml(p,`
       <div class="row">
-        <button class="primary" onclick="like('${p.id}')">💚 想认识</button>
+        <button class="primary" onclick="like('${p.id}')">🧵 想认识</button>
         <button onclick="act('/api/pass','${p.id}')">跳过</button>
         <button onclick="act('/api/block','${p.id}')">拉黑</button>
         <button class="danger" onclick="report('${p.id}')">举报</button>
-      </div>`)).join('')
-      : '<div class="empty">暂时没有符合的人<br>把链接发给朋友，让他们也来建卡吧</div>';
+      </div>`, i)).join('')
+      : emptyHtml('线那头暂时还没有人','把链接发给朋友，让他们也来建卡吧');
   }catch(e){ toast(e.message); }
 }
+function celebrate(wechat){
+  celeWechat = wechat || '';
+  $('cele-wechat-id').textContent = celeWechat;
+  const box = $('cele-box');
+  box.querySelectorAll('.spark').forEach(s=>s.remove());
+  /* 重启动画：克隆 svg 触发重绘 */
+  const svg = box.querySelector('.cele-svg');
+  const clone = svg.cloneNode(true); svg.replaceWith(clone);
+  if (!reduced()){
+    for (let i=0;i<22;i++){
+      const s = document.createElement('span'); s.className='spark';
+      const ang = Math.random()*Math.PI*2, dist = 70 + Math.random()*110;
+      s.style.left = '50%'; s.style.top = '96px';
+      s.style.setProperty('--dx', Math.cos(ang)*dist + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang)*dist - 30) + 'px');
+      s.style.animationDelay = (0.85 + Math.random()*0.25) + 's';
+      if (i % 3 === 0) s.style.background = '#ffb3c1';
+      box.appendChild(s);
+    }
+  }
+  $('celebrate').classList.add('show');
+}
+function copyCeleWechat(){ copyText(celeWechat); closeCelebrate(); }
+function closeCelebrate(){ $('celebrate').classList.remove('show'); loadDiscover(false); }
 async function like(id){
+  const card = $('card-'+id);
   try{
     const d = await api('/api/like',{method:'POST',body:{targetId:id}});
-    toast(d.matched ? '🎉 匹配成功！微信号：'+d.wechat : '已发送，对方也点想认识后就能看到微信号');
-    loadDiscover(false);
+    if (d.matched){ celebrate(d.wechat); return; }
+    if (card && !reduced()){
+      const heart = document.createElement('div');
+      heart.className = 'heart-pop'; heart.textContent = '🧵';
+      card.appendChild(heart); card.classList.add('liked');
+      toast('线动了，等对方也点想认识');
+      setTimeout(()=>loadDiscover(false), 680);
+    } else {
+      toast('已发送，对方也点想认识后就能看到微信号');
+      loadDiscover(false);
+    }
   }catch(e){ toast(e.message); }
 }
 async function act(path,id){ try{ await api(path,{method:'POST',body:{targetId:id}}); toast('好的'); loadDiscover(false);}catch(e){toast(e.message);} }
 async function report(id){ if(!confirm('确定举报这张卡吗？'))return; try{ const d=await api('/api/report',{method:'POST',body:{targetId:id}}); toast(d.takenDown?'已举报，该卡已被下架':'已举报，谢谢'); loadDiscover(false);}catch(e){toast(e.message);} }
 async function loadIncoming(){
   try{ const {cards}=await api('/api/incoming');
-    $('incoming-list').innerHTML = cards.length ? cards.map(p=>cardHtml(p,`<div class="row"><button class="primary" onclick="like('${p.id}')">💚 也想认识</button><button onclick="act('/api/block','${p.id}')">拉黑</button></div>`)).join('')
-    : '<div class="empty">还没有人想认识你<br>完善你的扩列卡更容易被发现</div>';
+    $('incoming-list').innerHTML = cards.length ? cards.map((p,i)=>cardHtml(p,`<div class="row"><button class="primary" onclick="like('${p.id}')">🧵 也想认识</button><button onclick="act('/api/block','${p.id}')">拉黑</button></div>`, i)).join('')
+    : emptyHtml('还没有人向你靠近','完善你的扩列卡，更容易被线牵到');
   }catch(e){ toast(e.message); }
 }
 async function loadMatches(){
   try{ const {cards}=await api('/api/matches');
-    $('matches-list').innerHTML = cards.length ? cards.map(p=>cardHtml(p,'')).join('')
-    : '<div class="empty">还没有匹配成功的人<br>去发现页点「想认识」吧</div>';
+    $('matches-list').innerHTML = cards.length ? cards.map((p,i)=>cardHtml(p,'',i)).join('')
+    : emptyHtml('红线还没牵上谁','去发现页，看看线那头有谁');
   }catch(e){ toast(e.message); }
 }
 async function loadWorld(){
   try{ const {messages}=await api('/api/world');
-    $('world-list').innerHTML = messages.length ? messages.map(m=>`<div class="msg">
+    $('world-list').innerHTML = messages.length ? messages.map((m,i)=>`<div class="msg" style="animation-delay:${Math.min(i,10)*45}ms">
       <div class="meta"><b>${esc(m.nickname)}</b> · ${esc(m.city)} · ${new Date(m.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
       ${m.mine?'':'<a href="#" onclick="reportMsg(\''+m.id+'\');return false" style="color:#bbb">举报</a>'}</div>
       <div class="txt">${esc(m.text)}</div></div>`).join('')
-    : '<div class="empty">世界频道还很安静，来发第一条吧</div>';
+    : emptyHtml('星空下还很安静','来发第一条，让线先动一下');
   }catch(e){ toast(e.message); }
 }
 async function postWorld(){
@@ -182,7 +385,7 @@ async function reportMsg(id){ try{ await api('/api/world/report',{method:'POST',
 async function loadMe(){
   try{ const {profile}=await api('/api/me'); myProfile=profile;
     $('me-card').innerHTML = profile ? cardHtml({...profile},'') + (profile.active?'':'<p class="rules">你的卡已下架，保存一次即可重新上架。</p>')
-      : '<div class="empty">你还没有扩列卡<br>填下面的表单建一张吧</div>';
+      : emptyHtml('你还没有扩列卡','填下面的表单，把线抛出去吧');
     $('form-title').textContent = profile ? '编辑我的扩列卡' : '建我的扩列卡';
     if (profile){ $('in-nick').value=profile.nickname; $('in-city').value=profile.city; $('in-intro').value=profile.intro; $('in-wechat').value=profile.wechat; myTags=new Set(profile.tags); renderTagChips(); }
   }catch(e){ toast(e.message); }
@@ -194,7 +397,7 @@ function toggleTag(t){ myTags.has(t)?myTags.delete(t):(myTags.size<6?myTags.add(
 async function saveProfile(){
   try{
     await api('/api/profile',{method:'POST',body:{nickname:$('in-nick').value,city:$('in-city').value,tags:[...myTags],intro:$('in-intro').value,wechat:$('in-wechat').value}});
-    toast('保存成功，去发现页看看吧'); loadMe();
+    toast('保存成功，线已经抛出去啦'); loadMe();
   }catch(e){ toast(e.message); }
 }
 async function takedown(){ try{ await api('/api/profile/takedown',{method:'POST',body:{}}); toast('已下架'); loadMe(); }catch(e){toast(e.message);} }
