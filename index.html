@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>扩列圈 · 按兴趣找搭子</title>
+<style>
+:root{--green:#07c160;--bg:#f6f7f8;--card:#fff;--text:#1a1a1a;--muted:#888;--border:#e6e6e6;--danger:#e64340}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);max-width:560px;margin:0 auto;padding-bottom:76px}
+header{background:var(--green);color:#fff;padding:18px 16px 14px}
+header h1{font-size:22px}header p{font-size:13px;opacity:.9;margin-top:4px}
+main{padding:12px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.nick{font-size:18px;font-weight:700}.city{color:var(--muted);font-size:13px;margin-left:6px}
+.tags{margin:8px 0}.tag{display:inline-block;background:#e8f8ef;color:#0a8a4a;border-radius:999px;padding:3px 10px;font-size:12px;margin:0 4px 4px 0}
+.intro{font-size:14px;line-height:1.6;color:#333;white-space:pre-wrap;word-break:break-word}
+.wechat{background:#e8f8ef;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{border:none;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer;background:#eee;color:#333}
+button.primary{background:var(--green);color:#fff;flex:1}
+button.danger{background:#fdecec;color:var(--danger)}
+button.small{padding:6px 12px;font-size:13px}
+input,select,textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px 12px;font-size:15px;margin:6px 0 12px;background:#fff}
+label{font-size:14px;font-weight:600}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:13px;margin:0 6px 8px 0;cursor:pointer;background:#fff}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.filters{display:flex;gap:8px}.filters select,.filters input{margin:0}
+.filters>*{flex:1}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid var(--border);display:flex}
+nav button{flex:1;background:none;border-radius:0;padding:10px 0 12px;font-size:12px;color:var(--muted)}
+nav button.on{color:var(--green);font-weight:700}
+nav .ico{display:block;font-size:19px;margin-bottom:2px}
+.empty{text-align:center;color:var(--muted);padding:40px 16px;font-size:14px;line-height:1.8}
+.msg{padding:10px 0;border-bottom:1px solid #f0f0f0}
+.msg .meta{font-size:12px;color:var(--muted);margin-bottom:3px}
+.msg .txt{font-size:15px;line-height:1.55;word-break:break-word}
+.rules{font-size:12px;color:var(--muted);line-height:1.7}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;display:none;max-width:90%}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>扩列圈</h1><p>按兴趣和同城找搭子 · 双方都点「想认识」才显示微信号</p></header>
+<main>
+  <section id="tab-discover">
+    <div class="card">
+      <div class="filters">
+        <select id="f-city"><option value="">全部城市</option></select>
+        <select id="f-tag"><option value="">全部兴趣</option></select>
+      </div>
+      <div class="filters" style="margin-top:8px">
+        <input id="f-q" placeholder="搜昵称 / 介绍 / 兴趣">
+        <button class="small" style="flex:0 0 auto" onclick="loadDiscover(true)">🎲 随机刷</button>
+      </div>
+      <div class="row"><button class="primary" onclick="loadDiscover(false)">筛选</button></div>
+    </div>
+    <div id="discover-list"></div>
+  </section>
+
+  <section id="tab-world" class="hidden">
+    <div class="card">
+      <div class="rules">世界频道规则：禁止脏话、手机号、网址、微信号、广告引流，违规会被拒绝发布；被多人举报的评论会被隐藏。</div>
+      <div id="world-list"></div>
+    </div>
+    <div class="card">
+      <textarea id="world-input" rows="2" maxlength="200" placeholder="说点什么，先认识一下…（200字内）"></textarea>
+      <button class="primary" style="width:100%" onclick="postWorld()">发布</button>
+    </div>
+  </section>
+
+  <section id="tab-incoming" class="hidden"><div id="incoming-list"></div></section>
+  <section id="tab-matches" class="hidden"><div id="matches-list"></div></section>
+
+  <section id="tab-me" class="hidden">
+    <div class="card" id="me-card"></div>
+    <div class="card">
+      <h3 style="margin-bottom:12px" id="form-title">建我的扩列卡</h3>
+      <label>昵称</label><input id="in-nick" maxlength="20" placeholder="大家怎么称呼你">
+      <label>城市（只显示城市，不显示具体位置）</label><select id="in-city"></select>
+      <label>兴趣标签（最多选 6 个）</label><div id="in-tags" style="margin:8px 0"></div>
+      <label>自我介绍（不能放链接和联系方式）</label><textarea id="in-intro" rows="3" maxlength="200" placeholder="比如：周末打篮球，缺个队友"></textarea>
+      <label>微信号（默认隐藏，互选后才显示）</label><input id="in-wechat" placeholder="你的微信号">
+      <button class="primary" style="width:100%" onclick="saveProfile()">保存扩列卡</button>
+      <div class="row">
+        <button onclick="takedown()">下架我的卡</button>
+        <button class="danger" onclick="deleteProfile()">删除我的卡</button>
+      </div>
+      <p class="rules" style="margin-top:12px">说明：不用注册密码，你的卡和这台手机浏览器绑定；换手机或清浏览器数据后需要重新建卡。基础功能免费，以后可能靠置顶、优先匹配收费。</p>
+    </div>
+  </section>
+</main>
+<nav>
+  <button data-tab="discover" class="on" onclick="showTab('discover')"><span class="ico">🧭</span>发现</button>
+  <button data-tab="world" onclick="showTab('world')"><span class="ico">🌍</span>世界频道</button>
+  <button data-tab="incoming" onclick="showTab('incoming')"><span class="ico">💌</span>想认识你</button>
+  <button data-tab="matches" onclick="showTab('matches')"><span class="ico">🤝</span>已匹配</button>
+  <button data-tab="me" onclick="showTab('me')"><span class="ico">👤</span>我的</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+let token = localStorage.getItem('klq_token');
+if (!token) { token = (crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2)) + '-' + Math.random().toString(36).slice(2); localStorage.setItem('klq_token', token); }
+let META = {tags:[],cities:[]}, myTags = new Set(), myProfile = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; setTimeout(()=>el.style.display='none',2600); }
+async function api(path, opts={}) {
+  const r = await fetch(path, {method: opts.method||'GET', headers:{'Content-Type':'application/json','x-device-token':token}, body: opts.body?JSON.stringify(opts.body):undefined});
+  const d = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(d.error || '出错了');
+  return d;
+}
+function showTab(name){
+  ['discover','world','incoming','matches','me'].forEach(t=>$('tab-'+t).classList.toggle('hidden', t!==name));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
+  if (name==='discover') loadDiscover(false);
+  if (name==='world') loadWorld();
+  if (name==='incoming') loadIncoming();
+  if (name==='matches') loadMatches();
+  if (name==='me') loadMe();
+}
+function cardHtml(p, actions){
+  return `<div class="card" id="card-${p.id}">
+    <div><span class="nick">${esc(p.nickname)}</span><span class="city">📍${esc(p.city)}</span></div>
+    <div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="intro">${esc(p.intro||'')}</div>
+    ${p.wechat?`<div class="wechat"><span>微信号：<b>${esc(p.wechat)}</b></span><button class="small" onclick="copyText('${esc(p.wechat)}')">复制</button></div>`:''}
+    ${actions||''}
+  </div>`;
+}
+function copyText(t){ navigator.clipboard?.writeText(t).then(()=>toast('已复制，去微信添加吧')); }
+async function loadDiscover(random){
+  try{
+    const qs = new URLSearchParams({city:$('f-city').value, tag:$('f-tag').value, q:$('f-q').value, random:random?'1':''});
+    const {cards} = await api('/api/discover?'+qs);
+    $('discover-list').innerHTML = cards.length ? cards.map(p=>cardHtml(p,`
+      <div class="row">
+        <button class="primary" onclick="like('${p.id}')">💚 想认识</button>
+        <button onclick="act('/api/pass','${p.id}')">跳过</button>
+        <button onclick="act('/api/block','${p.id}')">拉黑</button>
+        <button class="danger" onclick="report('${p.id}')">举报</button>
+      </div>`)).join('')
+      : '<div class="empty">暂时没有符合的人<br>把链接发给朋友，让他们也来建卡吧</div>';
+  }catch(e){ toast(e.message); }
+}
+async function like(id){
+  try{
+    const d = await api('/api/like',{method:'POST',body:{targetId:id}});
+    toast(d.matched ? '🎉 匹配成功！微信号：'+d.wechat : '已发送，对方也点想认识后就能看到微信号');
+    loadDiscover(false);
+  }catch(e){ toast(e.message); }
+}
+async function act(path,id){ try{ await api(path,{method:'POST',body:{targetId:id}}); toast('好的'); loadDiscover(false);}catch(e){toast(e.message);} }
+async function report(id){ if(!confirm('确定举报这张卡吗？'))return; try{ const d=await api('/api/report',{method:'POST',body:{targetId:id}}); toast(d.takenDown?'已举报，该卡已被下架':'已举报，谢谢'); loadDiscover(false);}catch(e){toast(e.message);} }
+async function loadIncoming(){
+  try{ const {cards}=await api('/api/incoming');
+    $('incoming-list').innerHTML = cards.length ? cards.map(p=>cardHtml(p,`<div class="row"><button class="primary" onclick="like('${p.id}')">💚 也想认识</button><button onclick="act('/api/block','${p.id}')">拉黑</button></div>`)).join('')
+    : '<div class="empty">还没有人想认识你<br>完善你的扩列卡更容易被发现</div>';
+  }catch(e){ toast(e.message); }
+}
+async function loadMatches(){
+  try{ const {cards}=await api('/api/matches');
+    $('matches-list').innerHTML = cards.length ? cards.map(p=>cardHtml(p,'')).join('')
+    : '<div class="empty">还没有匹配成功的人<br>去发现页点「想认识」吧</div>';
+  }catch(e){ toast(e.message); }
+}
+async function loadWorld(){
+  try{ const {messages}=await api('/api/world');
+    $('world-list').innerHTML = messages.length ? messages.map(m=>`<div class="msg">
+      <div class="meta"><b>${esc(m.nickname)}</b> · ${esc(m.city)} · ${new Date(m.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+      ${m.mine?'':'<a href="#" onclick="reportMsg(\''+m.id+'\');return false" style="color:#bbb">举报</a>'}</div>
+      <div class="txt">${esc(m.text)}</div></div>`).join('')
+    : '<div class="empty">世界频道还很安静，来发第一条吧</div>';
+  }catch(e){ toast(e.message); }
+}
+async function postWorld(){
+  try{ await api('/api/world',{method:'POST',body:{text:$('world-input').value}}); $('world-input').value=''; loadWorld(); }
+  catch(e){ toast(e.message); }
+}
+async function reportMsg(id){ try{ await api('/api/world/report',{method:'POST',body:{msgId:id}}); toast('已举报'); loadWorld(); }catch(e){toast(e.message);} }
+async function loadMe(){
+  try{ const {profile}=await api('/api/me'); myProfile=profile;
+    $('me-card').innerHTML = profile ? cardHtml({...profile},'') + (profile.active?'':'<p class="rules">你的卡已下架，保存一次即可重新上架。</p>')
+      : '<div class="empty">你还没有扩列卡<br>填下面的表单建一张吧</div>';
+    $('form-title').textContent = profile ? '编辑我的扩列卡' : '建我的扩列卡';
+    if (profile){ $('in-nick').value=profile.nickname; $('in-city').value=profile.city; $('in-intro').value=profile.intro; $('in-wechat').value=profile.wechat; myTags=new Set(profile.tags); renderTagChips(); }
+  }catch(e){ toast(e.message); }
+}
+function renderTagChips(){
+  $('in-tags').innerHTML = META.tags.map(t=>`<span class="chip ${myTags.has(t)?'on':''}" onclick="toggleTag('${t}')">${t}</span>`).join('');
+}
+function toggleTag(t){ myTags.has(t)?myTags.delete(t):(myTags.size<6?myTags.add(t):toast('最多选 6 个')); renderTagChips(); }
+async function saveProfile(){
+  try{
+    await api('/api/profile',{method:'POST',body:{nickname:$('in-nick').value,city:$('in-city').value,tags:[...myTags],intro:$('in-intro').value,wechat:$('in-wechat').value}});
+    toast('保存成功，去发现页看看吧'); loadMe();
+  }catch(e){ toast(e.message); }
+}
+async function takedown(){ try{ await api('/api/profile/takedown',{method:'POST',body:{}}); toast('已下架'); loadMe(); }catch(e){toast(e.message);} }
+async function deleteProfile(){ if(!confirm('确定删除你的扩列卡吗？匹配记录也会删掉。'))return; try{ await api('/api/profile',{method:'DELETE'}); toast('已删除'); loadMe(); }catch(e){toast(e.message);} }
+(async function init(){
+  META = await api('/api/meta');
+  $('f-city').innerHTML = '<option value="">全部城市</option>' + META.cities.map(c=>`<option>${c}</option>`).join('');
+  $('f-tag').innerHTML = '<option value="">全部兴趣</option>' + META.tags.map(t=>`<option>${t}</option>`).join('');
+  $('in-city').innerHTML = META.cities.map(c=>`<option>${c}</option>`).join('');
+  renderTagChips();
+  loadDiscover(false);
+})();
+</script>
+</body>
+</html>
